@@ -1,5 +1,5 @@
 import React from 'react';
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AppProvider } from './context/AppContext';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
@@ -11,6 +11,13 @@ import CompareTravelPage from './pages/CompareTravelPage';
 import BudgetTripsPage from './pages/BudgetTripsPage';
 import TripPlannerPage from './pages/TripPlannerPage';
 import SavedTripsPage from './pages/SavedTripsPage';
+import AdminLoginPage from './pages/AdminLoginPage';
+import AdminDashboardPage from './pages/AdminDashboardPage';
+import { isAdminAuthenticated } from './utils/storage';
+
+function ProtectedAdminRoute({ children }) {
+  return isAdminAuthenticated() ? children : <Navigate to="/admin/login" replace />;
+}
 
 export default function App() {
   return (
@@ -28,6 +35,15 @@ export default function App() {
               <Route path="/budget-trips" element={<BudgetTripsPage />} />
               <Route path="/planner" element={<TripPlannerPage />} />
               <Route path="/saved" element={<SavedTripsPage />} />
+              <Route path="/admin/login" element={<AdminLoginPage />} />
+              <Route
+                path="/admin"
+                element={
+                  <ProtectedAdminRoute>
+                    <AdminDashboardPage />
+                  </ProtectedAdminRoute>
+                }
+              />
             </Routes>
           </main>
           <Footer />

@@ -48,3 +48,22 @@ export function getLanguage() {
 export function setLanguageStorage(lang) {
   localStorage.setItem(LANGUAGE_KEY, lang);
 }
+
+const ADMIN_AUTH_KEY = 'tub_admin_auth';
+const DEFAULT_ADMIN_PASSCODE = import.meta.env.VITE_ADMIN_PASSCODE || 'admin123';
+
+export function isAdminAuthenticated() {
+  return localStorage.getItem(ADMIN_AUTH_KEY) === 'true';
+}
+
+export function loginAdmin(passcode) {
+  if (passcode === DEFAULT_ADMIN_PASSCODE) {
+    localStorage.setItem(ADMIN_AUTH_KEY, 'true');
+    return true;
+  }
+  return false;
+}
+
+export function logoutAdmin() {
+  localStorage.removeItem(ADMIN_AUTH_KEY);
+}
