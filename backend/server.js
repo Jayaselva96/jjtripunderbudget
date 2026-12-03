@@ -17,11 +17,19 @@ app.use(
 app.use(express.json());
 
 app.get('/', (req, res) => {
-  res.json({ status: 'ok', message: 'Trip Under Budget API is running' });
+  res.json({
+    status: 'ok',
+    message: 'Trip Under Budget API is running',
+    timestamp: new Date().toISOString(),
+  });
 });
 
 app.get('/api/health', (req, res) => {
-  res.json({ status: 'ok', message: 'Backend is running' });
+  res.json({
+    status: 'ok',
+    message: 'Backend is running',
+    timestamp: new Date().toISOString(),
+  });
 });
 
 app.use('/api/temp', tempRoutes);
