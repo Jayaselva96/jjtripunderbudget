@@ -15,6 +15,31 @@ export const CATEGORIES = [
 export const destinations = [
   // Tamil Nadu
   {
+    id: 'tiruvannamalai',
+    name: 'Tiruvannamalai',
+    state: 'Tamil Nadu',
+    category: 'Temples',
+    dailyBudget: 500,
+    popular: true,
+    hiddenGem: false,
+    image: 'https://images.unsplash.com/photo-1582510003544-4d00b7f74220?auto=format&fit=crop&w=1000&q=80',
+    shortDesc: 'Sacred temple town home to the ancient Annamalaiyar Temple and the spiritual Arunachala Hill.',
+    attractions: ['Annamalaiyar Temple', 'Arunachala Hill (Girivalam Path)', 'Ramana Maharshi Ashram', 'Skandashramam'],
+    thingsToDo: ['Walk the 14 km Girivalam circumambulation path', 'Visit Annamalaiyar Temple darshan', 'Meditate at Ramana Ashram'],
+    bestTime: 'November to February',
+    duration: '1–2 Days',
+    localFood: 'Temple prasad, South Indian meals, filter coffee, millet snacks',
+    travelTips: 'Start Girivalam early morning or evening to avoid heat. Budget ashrams and lodges are available near the temple.',
+    nearby: ['Gingee Fort', 'Vellore', 'Sathanur Dam'],
+    stayCost: '₹400–₹900 / night (ashrams & budget lodges)',
+    foodCost: '₹250–₹400 / day',
+    localTransport: 'Shared autos and town buses (₹10–₹30 per ride)',
+    itinerary: [
+      'Day 1: Morning darshan at Annamalaiyar Temple, visit Ramana Maharshi Ashram & Skandashramam.',
+      'Day 2: Early morning Girivalam walk around Arunachala Hill and visit Sathanur Dam.',
+    ],
+  },
+  {
     id: 'ooty',
     name: 'Ooty',
     state: 'Tamil Nadu',

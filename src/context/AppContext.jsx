@@ -9,6 +9,7 @@ import {
   saveTripPlan,
   removeTripPlan,
 } from '../utils/storage';
+import { api } from '../utils/api';
 
 const AppContext = createContext();
 
@@ -22,6 +23,17 @@ export function AppProvider({ children }) {
     document.documentElement.setAttribute('data-theme', theme);
     localStorage.setItem('tub_theme', theme);
   }, [theme]);
+
+  useEffect(() => {
+    api
+      .getSavedTrips()
+      .then((trips) => {
+        if (Array.isArray(trips)) setSavedPlans(trips);
+      })
+      .catch(() => {
+        // Fallback to localStorage if backend is unreachable
+      });
+  }, []);
 
   const toggleTheme = () => {
     setTheme((prev) => (prev === 'light' ? 'dark' : 'light'));
@@ -38,14 +50,34 @@ export function AppProvider({ children }) {
     setSavedIds(updated);
   };
 
-  const handleSavePlan = (plan) => {
-    const updated = saveTripPlan(plan);
-    setSavedPlans(updated);
+  const handleSavePlan = async (plan) => {
+    try {
+      const created = await api.saveTrip({
+        title: plan.title || plan.destination || 'My Trip',
+        destinationId: plan.destinationId,
+        destination: plan.destination || plan.title || 'Unknown',
+        state: plan.state || '',
+        budget: Number(plan.budget || plan.estimatedTotal || 0),
+        days: Number(plan.days || 1),
+        travelers: Number(plan.travelers || 1),
+        notes: plan.notes || '',
+        itinerary: plan.itinerary || [],
+      });
+      setSavedPlans((prev) => [created, ...prev]);
+    } catch {
+      const updated = saveTripPlan(plan);
+      setSavedPlans(updated);
+    }
   };
 
-  const handleRemovePlan = (id) => {
-    const updated = removeTripPlan(id);
-    setSavedPlans(updated);
+  const handleRemovePlan = async (id) => {
+    try {
+      await api.deleteSavedTrip(id);
+      setSavedPlans((prev) => prev.filter((p) => (p._id || p.id) !== id));
+    } catch {
+      const updated = removeTripPlan(id);
+      setSavedPlans(updated);
+    }
   };
 
   const t = translations[lang] || translations.en;
