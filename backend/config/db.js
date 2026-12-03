@@ -6,6 +6,8 @@ export async function connectDB() {
     throw new Error('MONGODB_URI is not defined in backend/.env');
   }
 
-  await mongoose.connect(uri);
+  await mongoose.connect(uri, {
+    ...(process.env.DB_NAME ? { dbName: process.env.DB_NAME } : {}),
+  });
   console.log('MongoDB connected');
 }
