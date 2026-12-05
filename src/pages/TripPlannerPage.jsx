@@ -1,30 +1,62 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { CheckCircle, Save, Download } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { destinations } from '../data/destinations';
 
-const PRESETS = {
-  Backpacker: { transport: 800, accommodation: 1200, food: 900, localTransport: 400, sightseeing: 300 },
-  Standard: { transport: 1400, accommodation: 2400, food: 1800, localTransport: 600, sightseeing: 500 },
-  Comfort: { transport: 3200, accommodation: 5500, food: 3000, localTransport: 1200, sightseeing: 1000 },
+const PRESET_MULTIPLIERS = {
+  Backpacker: 0.75,
+  Standard: 1.0,
+  Comfort: 1.75,
 };
+
+function calculateEstimate(destName, numDays, numTravellers, multiplier = 1) {
+  const dest = destinations.find((d) => d.name === destName);
+  const daily = (dest?.dailyBudget || 1200) * multiplier;
+  const d = Math.max(1, Number(numDays) || 1);
+  const tr = Math.max(1, Number(numTravellers) || 1);
+  const total = Math.round(daily * d * tr);
+
+  return {
+    transport: Math.round(total * 0.2),
+    accommodation: Math.round(total * 0.35),
+    food: Math.round(total * 0.25),
+    localTransport: Math.round(total * 0.1),
+    sightseeing: Math.round(total * 0.1),
+  };
+}
 
 export default function TripPlannerPage() {
   const { t, handleSavePlan } = useApp();
   const [searchParams] = useSearchParams();
 
-  const [destination, setDestination] = useState(
-    searchParams.get('destination') || 'Ooty'
-  );
+  const initialDest = searchParams.get('destination') || 'Ooty';
+  const initialEst = calculateEstimate(initialDest, 3, 2, 1.0);
+
+  const [destination, setDestination] = useState(initialDest);
   const [travellers, setTravellers] = useState(2);
   const [days, setDays] = useState(3);
-  const [transport, setTransport] = useState(1400);
-  const [accommodation, setAccommodation] = useState(2400);
-  const [food, setFood] = useState(1800);
-  const [localTransport, setLocalTransport] = useState(600);
-  const [sightseeing, setSightseeing] = useState(500);
+  const [presetTier, setPresetTier] = useState('Standard');
+  const [transport, setTransport] = useState(initialEst.transport);
+  const [accommodation, setAccommodation] = useState(initialEst.accommodation);
+  const [food, setFood] = useState(initialEst.food);
+  const [localTransport, setLocalTransport] = useState(initialEst.localTransport);
+  const [sightseeing, setSightseeing] = useState(initialEst.sightseeing);
   const [savedNotice, setSavedNotice] = useState(false);
+
+  useEffect(() => {
+    const est = calculateEstimate(
+      destination,
+      days,
+      travellers,
+      PRESET_MULTIPLIERS[presetTier] || 1.0
+    );
+    setTransport(est.transport);
+    setAccommodation(est.accommodation);
+    setFood(est.food);
+    setLocalTransport(est.localTransport);
+    setSightseeing(est.sightseeing);
+  }, [destination, days, travellers, presetTier]);
 
   const totalCost =
     Number(transport) +
@@ -54,12 +86,7 @@ export default function TripPlannerPage() {
   };
 
   const applyPreset = (name) => {
-    const p = PRESETS[name];
-    setTransport(p.transport);
-    setAccommodation(p.accommodation);
-    setFood(p.food);
-    setLocalTransport(p.localTransport);
-    setSightseeing(p.sightseeing);
+    setPresetTier(name);
   };
 
   const exportSummary = () => {
@@ -115,7 +142,7 @@ export default function TripPlannerPage() {
               <div className="form-group">
                 <label className="form-label">Quick Budget Presets</label>
                 <div className="chip-group">
-                  {Object.keys(PRESETS).map((preset) => (
+                  {Object.keys(PRESET_MULTIPLIERS).map((preset) => (
                     <button
                       key={preset}
                       type="button"
