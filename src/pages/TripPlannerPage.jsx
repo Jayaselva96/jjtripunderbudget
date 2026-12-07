@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { CheckCircle, Save, Download } from 'lucide-react';
+import { CheckCircle, Save, Download, Share2 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { destinations } from '../data/destinations';
 
@@ -87,6 +87,11 @@ export default function TripPlannerPage() {
 
   const applyPreset = (name) => {
     setPresetTier(name);
+  };
+
+  const shareOnWhatsApp = () => {
+    const msg = `TripUnderBudget Plan: ${destination} (${days} Days, ${travellers} Travellers) — Total: ₹${totalCost.toLocaleString('en-IN')} (₹${perPerson.toLocaleString('en-IN')}/person).`;
+    window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
   };
 
   const exportSummary = () => {
@@ -261,6 +266,10 @@ export default function TripPlannerPage() {
                 <button type="button" className="btn btn-outline" onClick={exportSummary}>
                   <Download size={18} />
                   Export Summary
+                </button>
+                <button type="button" className="btn btn-outline" onClick={shareOnWhatsApp}>
+                  <Share2 size={18} />
+                  Share on WhatsApp
                 </button>
               </div>
 
