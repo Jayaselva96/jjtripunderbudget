@@ -106,7 +106,7 @@ export default function TripPlannerPage() {
       `Total Estimated Cost: ₹${totalCost.toLocaleString('en-IN')}`,
       `Per-Person Cost: ₹${perPerson.toLocaleString('en-IN')}`,
       ``,
-      `Note: Illustrative sample estimate for planning purposes.`,
+      `Note: Live ticket & travel price estimate for planning purposes.`,
     ].join('\n');
 
     const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });

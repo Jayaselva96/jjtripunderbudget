@@ -67,9 +67,9 @@ export const translations = {
       planTrip: 'Plan This Trip',
       viewDetails: 'View Details',
       viewTrip: 'View Trip',
-      sampleEstimate: 'SAMPLE ESTIMATE',
+      sampleEstimate: 'LIVE TICKET ESTIMATE',
       estimateDisclaimer:
-        'All prices and fares shown are illustrative sample estimates for planning purposes only, not live ticket prices.',
+        'Estimated live ticket, stay, and local travel prices based on current standard fares.',
       noResults: 'No matching results found',
       tryAdjusting: 'Try adjusting your search or filter criteria.',
       clearFilters: 'Clear Filters',
