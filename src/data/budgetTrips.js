@@ -10,7 +10,7 @@ export const budgetTrips = [
     duration: '1 Day',
     season: 'July – October',
     highlights: 'Bus travel from Dharmapuri/Bengaluru, coracle boat ride, waterfall views & riverside meal.',
-    image: 'https://images.unsplash.com/photo-1432405972618-c60b0225b8f9?auto=format&fit=crop&w=900&q=80',
+    image: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/5/52/Hogenakkal_Falls_Close.jpg/1280px-Hogenakkal_Falls_Close.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
   },
   {
     id: 'bt2',
@@ -23,7 +23,7 @@ export const budgetTrips = [
     duration: '1–2 Days',
     season: 'November – February',
     highlights: 'ECR bus from Chennai, UNESCO Shore Temple, Pancha Rathas & budget guesthouse.',
-    image: 'https://images.unsplash.com/photo-1590050752117-238cb0fb12b1?auto=format&fit=crop&w=900&q=80',
+    image: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/74/Shore_Temple_-Mamallapuram_-Tamil_Nadu_-N-TN-C55.jpg/1280px-Shore_Temple_-Mamallapuram_-Tamil_Nadu_-N-TN-C55.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
   },
   {
     id: 'bt3',
@@ -36,7 +36,7 @@ export const budgetTrips = [
     duration: '2–3 Days',
     season: 'March – June',
     highlights: 'Overnight train/bus, hostel stay, Botanical Gardens, Doddabetta & Toy Train ride.',
-    image: 'https://images.unsplash.com/photo-1589182373726-e4f658ab50f0?auto=format&fit=crop&w=900&q=80',
+    image: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/db/Ooty_lake.jpg/1280px-Ooty_lake.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
   },
   {
     id: 'bt4',
@@ -62,7 +62,7 @@ export const budgetTrips = [
     duration: '3 Days',
     season: 'September – March',
     highlights: 'KSRTC bus, tea estate homestay, Eravikulam National Park & Top Station.',
-    image: 'https://images.unsplash.com/photo-1593693397690-362cb9666fc2?auto=format&fit=crop&w=900&q=80',
+    image: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b9/Munnar_Overview.jpg/1280px-Munnar_Overview.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
   },
   {
     id: 'bt6',
