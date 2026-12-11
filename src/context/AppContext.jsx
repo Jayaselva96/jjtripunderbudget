@@ -18,6 +18,14 @@ export function AppProvider({ children }) {
   const [theme, setTheme] = useState(() => localStorage.getItem('tub_theme') || 'light');
   const [savedIds, setSavedIds] = useState(getSavedDestinations);
   const [savedPlans, setSavedPlans] = useState(getSavedPlans);
+  const [user, setUser] = useState(() => {
+    try {
+      const raw = localStorage.getItem('tub_user');
+      return raw ? JSON.parse(raw) : null;
+    } catch {
+      return null;
+    }
+  });
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
@@ -33,7 +41,29 @@ export function AppProvider({ children }) {
       .catch(() => {
         // Fallback to localStorage if backend is unreachable
       });
-  }, []);
+  }, [user]);
+
+  const loginUser = async (email, password) => {
+    const data = await api.login(email, password);
+    localStorage.setItem('tub_token', data.token);
+    localStorage.setItem('tub_user', JSON.stringify(data.user));
+    setUser(data.user);
+    return data.user;
+  };
+
+  const registerUser = async (name, email, password) => {
+    const data = await api.register(name, email, password);
+    localStorage.setItem('tub_token', data.token);
+    localStorage.setItem('tub_user', JSON.stringify(data.user));
+    setUser(data.user);
+    return data.user;
+  };
+
+  const logoutUser = () => {
+    localStorage.removeItem('tub_token');
+    localStorage.removeItem('tub_user');
+    setUser(null);
+  };
 
   const toggleTheme = () => {
     setTheme((prev) => (prev === 'light' ? 'dark' : 'light'));
@@ -93,6 +123,10 @@ export function AppProvider({ children }) {
         savedIds,
         handleToggleSave,
         savedPlans,
+        user,
+        loginUser,
+        registerUser,
+        logoutUser,
         handleSavePlan,
         handleRemovePlan,
       }}

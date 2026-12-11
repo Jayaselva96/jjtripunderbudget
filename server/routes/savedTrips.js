@@ -1,12 +1,15 @@
 import express from 'express';
 import SavedTrip from '../models/SavedTrip.js';
+import { optionalAuth } from '../middleware/auth.js';
 
 const router = express.Router();
+router.use(optionalAuth);
 
-// GET all saved trips
+// GET all saved trips (scoped to user if authenticated)
 router.get('/', async (req, res) => {
   try {
-    const trips = await SavedTrip.find().sort({ createdAt: -1 });
+    const filter = req.user ? { userId: req.user.userId } : {};
+    const trips = await SavedTrip.find(filter).sort({ createdAt: -1 });
     res.json(trips);
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -16,7 +19,8 @@ router.get('/', async (req, res) => {
 // POST save a new trip
 router.post('/', async (req, res) => {
   try {
-    const created = await SavedTrip.create(req.body);
+    const payload = { ...req.body, userId: req.user ? req.user.userId : null };
+    const created = await SavedTrip.create(payload);
     res.status(201).json(created);
   } catch (err) {
     res.status(400).json({ error: err.message });

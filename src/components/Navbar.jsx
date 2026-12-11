@@ -1,11 +1,13 @@
 import React, { useState } from 'react';
 import { NavLink, Link } from 'react-router-dom';
-import { Compass, Menu, X, Globe, Sun, Moon } from 'lucide-react';
+import { Compass, Menu, X, Globe, Sun, Moon, User, LogOut } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import AuthModal from './AuthModal';
 
 export default function Navbar() {
-  const { lang, t, toggleLanguage, theme, toggleTheme, savedIds } = useApp();
+  const { lang, t, toggleLanguage, theme, toggleTheme, savedIds, user, logoutUser } = useApp();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [authOpen, setAuthOpen] = useState(false);
 
   const links = [
     { to: '/', label: t.nav.home },
@@ -61,6 +63,28 @@ export default function Navbar() {
             <span>{lang === 'en' ? 'தமிழ்' : 'English'}</span>
           </button>
 
+          {user ? (
+            <button
+              type="button"
+              className="lang-toggle"
+              onClick={logoutUser}
+              title={`Signed in as ${user.name} (Click to sign out)`}
+            >
+              <LogOut size={15} />
+              <span>{user.name.split(' ')[0]}</span>
+            </button>
+          ) : (
+            <button
+              type="button"
+              className="lang-toggle"
+              onClick={() => setAuthOpen(true)}
+              aria-label="Sign in"
+            >
+              <User size={15} />
+              <span>Sign In</span>
+            </button>
+          )}
+
           <button
             type="button"
             className="mobile-menu-btn"
@@ -85,6 +109,7 @@ export default function Navbar() {
           </NavLink>
         ))}
       </div>
+      {authOpen && <AuthModal onClose={() => setAuthOpen(false)} />}
     </header>
   );
 }
