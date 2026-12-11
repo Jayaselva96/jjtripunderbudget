@@ -180,7 +180,20 @@ export default function DestinationDetailPage() {
               <h3 style={{ marginBottom: 12, display: 'flex', alignItems: 'center', gap: 8 }}>
                 <Utensils size={18} color="var(--orange)" /> {t.common.localFood}
               </h3>
-              <p style={{ color: 'var(--text-muted)' }}>{destination.localFood}</p>
+              <p style={{ color: 'var(--text-muted)', marginBottom: 10 }}>{destination.localFood}</p>
+              <p style={{ fontSize: '0.88rem', color: 'var(--text-muted)', marginBottom: 12 }}>
+                <strong>Budget Food Cost:</strong> {destination.foodCost}
+              </p>
+              <a
+                href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+                  `budget local food restaurants ${destination.name} ${destination.state}`
+                )}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn-outline btn-sm"
+              >
+                Find Budget Eats on Maps
+              </a>
             </div>
 
             <div className="card" style={{ padding: 26 }}>
