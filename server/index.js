@@ -19,6 +19,7 @@ const { default: savedTripsRouter } = await import('./routes/savedTrips.js');
 const { default: authRouter } = await import('./routes/auth.js');
 const PORT = process.env.PORT || 5000;
 const MONGODB_URI = process.env.MONGODB_URI;
+const app = express();
 app.use(cors());
 app.use(express.json());
 
