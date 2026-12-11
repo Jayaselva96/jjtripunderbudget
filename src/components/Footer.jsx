@@ -41,7 +41,7 @@ export default function Footer() {
               <li><Link to="/planner">Budget Trip Calculator</Link></li>
               <li>
                 <a
-                  href="https://www.google.com/maps/dir/"
+                  href="https://www.google.com/maps/search/?api=1&query=India"
                   target="_blank"
                   rel="noopener noreferrer"
                 >
