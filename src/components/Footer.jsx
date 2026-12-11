@@ -38,7 +38,16 @@ export default function Footer() {
             <h4>Plan</h4>
             <ul className="footer-links">
               <li><Link to="/compare">{t.nav.compare}</Link></li>
-              <li><Link to="/planner">{t.nav.planner}</Link></li>
+              <li><Link to="/planner">Budget Trip Calculator</Link></li>
+              <li>
+                <a
+                  href="https://www.google.com/maps/dir/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Maps & Shortcut Routes
+                </a>
+              </li>
               <li><Link to="/saved">{t.nav.saved}</Link></li>
             </ul>
           </div>
@@ -55,7 +64,7 @@ export default function Footer() {
         </div>
 
         <div className="footer-bottom">
-          <span>© {new Date().getFullYear()} TripUnderBudget. Frontend Demo with Sample Data.</span>
+          <span>© {new Date().getFullYear()} TripUnderBudget. All rights reserved.</span>
           <span>Made for Indian Budget Travellers</span>
         </div>
       </div>
