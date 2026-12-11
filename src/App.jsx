@@ -13,6 +13,7 @@ import TripPlannerPage from './pages/TripPlannerPage';
 import SavedTripsPage from './pages/SavedTripsPage';
 import AdminLoginPage from './pages/AdminLoginPage';
 import AdminDashboardPage from './pages/AdminDashboardPage';
+import TripChatbot from './components/TripChatbot';
 import { isAdminAuthenticated } from './utils/storage';
 
 function ProtectedAdminRoute({ children }) {
@@ -47,6 +48,7 @@ export default function App() {
             </Routes>
           </main>
           <Footer />
+          <TripChatbot />
         </div>
       </BrowserRouter>
     </AppProvider>
