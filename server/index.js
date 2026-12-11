@@ -1,24 +1,23 @@
-import express from 'express';
-import cors from 'cors';
 import dotenv from 'dotenv';
-import mongoose from 'mongoose';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import destinationsRouter from './routes/destinations.js';
-import budgetTripsRouter from './routes/budgetTrips.js';
-import savedTripsRouter from './routes/savedTrips.js';
-import authRouter from './routes/auth.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-// Load .env from project root
+// Load environment variables before importing routes
 dotenv.config({ path: path.resolve(__dirname, '../.env') });
 
-const app = express();
+const { default: express } = await import('express');
+const { default: cors } = await import('cors');
+const { default: mongoose } = await import('mongoose');
+
+const { default: destinationsRouter } = await import('./routes/destinations.js');
+const { default: budgetTripsRouter } = await import('./routes/budgetTrips.js');
+const { default: savedTripsRouter } = await import('./routes/savedTrips.js');
+const { default: authRouter } = await import('./routes/auth.js');
 const PORT = process.env.PORT || 5000;
 const MONGODB_URI = process.env.MONGODB_URI;
-
 app.use(cors());
 app.use(express.json());
 
