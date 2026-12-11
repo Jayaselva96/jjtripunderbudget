@@ -7,6 +7,7 @@ const __dirname = path.dirname(__filename);
 
 // Load environment variables before importing routes
 dotenv.config({ path: path.resolve(__dirname, '../.env') });
+console.log('JWT_SECRET available:', Boolean(process.env.JWT_SECRET));
 
 const { default: express } = await import('express');
 const { default: cors } = await import('cors');
