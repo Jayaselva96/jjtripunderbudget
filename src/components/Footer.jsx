@@ -39,6 +39,8 @@ export default function Footer() {
             <ul className="footer-links">
               <li><Link to="/compare">{t.nav.compare}</Link></li>
               <li><Link to="/planner">Budget Trip Calculator</Link></li>
+              <li><Link to="/bike-rentals">Bike & Scooter Rentals</Link></li>
+              <li><Link to="/leh-ladakh">Leh-Ladakh Trip Planner</Link></li>
               <li>
                 <a
                   href="https://www.google.com/maps/search/?api=1&query=India"

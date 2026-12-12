@@ -13,6 +13,8 @@ import TripPlannerPage from './pages/TripPlannerPage';
 import SavedTripsPage from './pages/SavedTripsPage';
 import AdminLoginPage from './pages/AdminLoginPage';
 import AdminDashboardPage from './pages/AdminDashboardPage';
+import BikeRentalsPage from './pages/BikeRentalsPage';
+import LehLadakhPage from './pages/LehLadakhPage';
 import TripChatbot from './components/TripChatbot';
 import { isAdminAuthenticated } from './utils/storage';
 
@@ -35,6 +37,8 @@ export default function App() {
               <Route path="/compare" element={<CompareTravelPage />} />
               <Route path="/budget-trips" element={<BudgetTripsPage />} />
               <Route path="/planner" element={<TripPlannerPage />} />
+              <Route path="/bike-rentals" element={<BikeRentalsPage />} />
+              <Route path="/leh-ladakh" element={<LehLadakhPage />} />
               <Route path="/saved" element={<SavedTripsPage />} />
               <Route path="/admin/login" element={<AdminLoginPage />} />
               <Route
