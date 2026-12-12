@@ -4,7 +4,7 @@ import { Heart, MapPin, ArrowRight } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 
 const FALLBACK_IMAGE =
-  'https://images.unsplash.com/photo-1524492412937-b28074a5d7da?auto=format&fit=crop&w=1000&q=80';
+  "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='800' height='500' viewBox='0 0 800 500'><rect width='800' height='500' fill='%23f1f5f9'/><text x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' fill='%2364748b' font-family='sans-serif' font-size='24'>Image Unavailable</text></svg>";
 
 export default function DestinationCard({ destination }) {
   const { savedIds, handleToggleSave, t } = useApp();
@@ -20,6 +20,7 @@ export default function DestinationCard({ destination }) {
             className="card-img"
             loading="lazy"
             onError={(e) => {
+              e.currentTarget.onerror = null;
               e.currentTarget.src = FALLBACK_IMAGE;
             }}
           />

@@ -43,7 +43,16 @@ export default function DestinationDetailPage() {
     <div>
       {/* Hero Banner */}
       <section className="hero" style={{ minHeight: 420 }}>
-        <img src={destination.image} alt={destination.name} className="hero-bg" />
+        <img
+          src={destination.image}
+          alt={destination.name}
+          className="hero-bg"
+          onError={(e) => {
+            e.currentTarget.onerror = null;
+            e.currentTarget.src =
+              "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='800' height='500' viewBox='0 0 800 500'><rect width='800' height='500' fill='%230f172a'/><text x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' fill='%2394a3b8' font-family='sans-serif' font-size='24'>Image Unavailable</text></svg>";
+          }}
+        />
         <div className="hero-overlay" />
         <div className="container hero-content">
           <Link
