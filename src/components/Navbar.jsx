@@ -23,9 +23,11 @@ export default function Navbar() {
     <header className="navbar">
       <div className="container navbar-inner">
         <Link to="/" className="brand" onClick={() => setMobileOpen(false)}>
-          <span className="brand-icon">
-            <Compass size={20} />
-          </span>
+          <img
+            src="/logo.jpg"
+            alt="JJ Trip Under Budget"
+            style={{ height: 38, width: 'auto', borderRadius: 6, objectFit: 'contain' }}
+          />
           <span>{t.brand}</span>
         </Link>
 
