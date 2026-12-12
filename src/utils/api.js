@@ -42,4 +42,9 @@ export const api = {
       method: 'POST',
       body: JSON.stringify({ email, newPassword }),
     }),
+  aiChat: (messages, language = 'en') =>
+    request('/ai/chat', {
+      method: 'POST',
+      body: JSON.stringify({ messages, language }),
+    }),
 };

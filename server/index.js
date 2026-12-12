@@ -17,6 +17,7 @@ const { default: destinationsRouter } = await import('./routes/destinations.js')
 const { default: budgetTripsRouter } = await import('./routes/budgetTrips.js');
 const { default: savedTripsRouter } = await import('./routes/savedTrips.js');
 const { default: authRouter } = await import('./routes/auth.js');
+const { default: aiRouter } = await import('./routes/ai.js');
 const PORT = process.env.PORT || 5000;
 const MONGODB_URI = process.env.MONGODB_URI;
 const app = express();
@@ -27,6 +28,7 @@ app.use('/api/destinations', destinationsRouter);
 app.use('/api/budget-trips', budgetTripsRouter);
 app.use('/api/saved-trips', savedTripsRouter);
 app.use('/api/auth', authRouter);
+app.use('/api/ai', aiRouter);
 
 app.get('/api/health', (req, res) => {
   const dbState = mongoose.connection.readyState;
