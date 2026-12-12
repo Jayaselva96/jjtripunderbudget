@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { createPortal } from 'react-dom';
-import { X } from 'lucide-react';
+import { X, RefreshCw } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { api } from '../utils/api';
 
@@ -11,6 +11,7 @@ export default function AuthModal({ onClose }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [captchaInput, setCaptchaInput] = useState('');
+  const [captchaSeed, setCaptchaSeed] = useState(0);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   const [loading, setLoading] = useState(false);
@@ -19,15 +20,29 @@ export default function AuthModal({ onClose }) {
     const a = Math.floor(Math.random() * 8) + 2;
     const b = Math.floor(Math.random() * 8) + 1;
     return { a, b, answer: String(a + b) };
-  }, [mode]);
+  }, [mode, captchaSeed]);
+
+  const refreshCaptcha = () => {
+    setCaptchaSeed((s) => s + 1);
+    setCaptchaInput('');
+  };
+
+  const isStrongPassword = (pwd) =>
+    /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/.test(pwd);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
     setSuccess('');
 
+    if ((mode === 'register' || mode === 'forgot') && !isStrongPassword(password)) {
+      setError('Password must be 8+ chars with uppercase, lowercase, number, and symbol (e.g. @, #, !).');
+      return;
+    }
+
     if (captchaInput.trim() !== challenge.answer) {
       setError('Verification answer is incorrect. Please try again.');
+      refreshCaptcha();
       return;
     }
 
@@ -163,14 +178,39 @@ export default function AuthModal({ onClose }) {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
-              minLength={6}
-              placeholder="Min 6 characters"
+              minLength={mode === 'login' ? 6 : 8}
+              placeholder={mode === 'login' ? 'Enter your password' : 'Min 8 chars: A-Z, a-z, 0-9, symbol'}
             />
+            {mode !== 'login' && (
+              <small style={{ color: 'var(--text-muted)', fontSize: '0.76rem' }}>
+                Must include uppercase, lowercase, number, and symbol (8+ chars).
+              </small>
+            )}
           </div>
 
           <div className="form-group">
-            <label className="form-label">
-              Verification: What is {challenge.a} + {challenge.b}?
+            <label className="form-label" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+              <span>Verification: What is {challenge.a} + {challenge.b}?</span>
+              <button
+                type="button"
+                onClick={refreshCaptcha}
+                aria-label="Refresh verification"
+                title="Refresh verification"
+                style={{
+                  background: 'none',
+                  border: 'none',
+                  color: 'var(--teal)',
+                  cursor: 'pointer',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 4,
+                  fontSize: '0.78rem',
+                  fontWeight: 600,
+                }}
+              >
+                <RefreshCw size={14} />
+                <span>Refresh</span>
+              </button>
             </label>
             <input
               type="text"
