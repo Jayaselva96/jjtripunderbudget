@@ -58,4 +58,22 @@ router.post('/login', async (req, res) => {
   }
 });
 
+router.post('/forgot-password', async (req, res) => {
+  try {
+    const { email, newPassword } = req.body;
+    if (typeof email !== 'string' || typeof newPassword !== 'string' || !email.includes('@') || newPassword.length < 6) {
+      return res.status(400).json({ error: 'Valid email and new password (min 6 chars) are required.' });
+    }
+    const user = await User.findOne({ email: email.toLowerCase().trim() });
+    if (!user) {
+      return res.status(404).json({ error: 'No account found with that email.' });
+    }
+    user.passwordHash = await bcrypt.hash(newPassword, 10);
+    await user.save();
+    res.json({ message: 'Password updated successfully. You can now sign in.' });
+  } catch {
+    res.status(500).json({ error: 'Could not reset password. Please try again.' });
+  }
+});
+
 export default router;
