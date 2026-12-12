@@ -1,5 +1,6 @@
 import express from 'express';
 import BudgetTrip from '../models/BudgetTrip.js';
+import { requireAdmin } from '../middleware/auth.js';
 
 const router = express.Router();
 
@@ -20,7 +21,7 @@ router.get('/', async (req, res) => {
 });
 
 // POST create budget trip
-router.post('/', async (req, res) => {
+router.post('/', requireAdmin, async (req, res) => {
   try {
     const created = await BudgetTrip.create(req.body);
     res.status(201).json(created);
@@ -30,7 +31,7 @@ router.post('/', async (req, res) => {
 });
 
 // DELETE budget trip
-router.delete('/:id', async (req, res) => {
+router.delete('/:id', requireAdmin, async (req, res) => {
   try {
     const deleted = await BudgetTrip.findOneAndDelete({ id: req.params.id });
     if (!deleted) return res.status(404).json({ error: 'Budget trip not found' });

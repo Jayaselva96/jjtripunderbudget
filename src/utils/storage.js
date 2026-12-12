@@ -49,21 +49,19 @@ export function setLanguageStorage(lang) {
   localStorage.setItem(LANGUAGE_KEY, lang);
 }
 
-const ADMIN_AUTH_KEY = 'tub_admin_auth';
-const DEFAULT_ADMIN_PASSCODE = import.meta.env.VITE_ADMIN_PASSCODE || 'admin123';
-
 export function isAdminAuthenticated() {
-  return localStorage.getItem(ADMIN_AUTH_KEY) === 'true';
-}
-
-export function loginAdmin(passcode) {
-  if (passcode === DEFAULT_ADMIN_PASSCODE) {
-    localStorage.setItem(ADMIN_AUTH_KEY, 'true');
-    return true;
+  try {
+    const token = localStorage.getItem('tub_token');
+    const rawUser = localStorage.getItem('tub_user');
+    if (!token || !rawUser) return false;
+    const user = JSON.parse(rawUser);
+    return user?.role === 'admin';
+  } catch {
+    return false;
   }
-  return false;
 }
 
 export function logoutAdmin() {
-  localStorage.removeItem(ADMIN_AUTH_KEY);
+  localStorage.removeItem('tub_token');
+  localStorage.removeItem('tub_user');
 }

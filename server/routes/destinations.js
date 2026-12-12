@@ -1,5 +1,6 @@
 import express from 'express';
 import Destination from '../models/Destination.js';
+import { requireAdmin } from '../middleware/auth.js';
 
 const router = express.Router();
 
@@ -35,7 +36,7 @@ router.get('/:id', async (req, res) => {
 });
 
 // POST create destination
-router.post('/', async (req, res) => {
+router.post('/', requireAdmin, async (req, res) => {
   try {
     const created = await Destination.create(req.body);
     res.status(201).json(created);
@@ -45,7 +46,7 @@ router.post('/', async (req, res) => {
 });
 
 // PUT update destination
-router.put('/:id', async (req, res) => {
+router.put('/:id', requireAdmin, async (req, res) => {
   try {
     const updated = await Destination.findOneAndUpdate(
       { id: req.params.id },
@@ -60,7 +61,7 @@ router.put('/:id', async (req, res) => {
 });
 
 // DELETE destination
-router.delete('/:id', async (req, res) => {
+router.delete('/:id', requireAdmin, async (req, res) => {
   try {
     const deleted = await Destination.findOneAndDelete({ id: req.params.id });
     if (!deleted) return res.status(404).json({ error: 'Destination not found' });

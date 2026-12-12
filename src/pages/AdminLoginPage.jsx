@@ -1,23 +1,37 @@
 import React, { useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { Lock } from 'lucide-react';
-import { isAdminAuthenticated, loginAdmin } from '../utils/storage';
+import { isAdminAuthenticated } from '../utils/storage';
+import { api } from '../utils/api';
 
 export default function AdminLoginPage() {
   const navigate = useNavigate();
-  const [passcode, setPasscode] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
 
   if (isAdminAuthenticated()) {
     return <Navigate to="/admin" replace />;
   }
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    if (loginAdmin(passcode.trim())) {
+    setError('');
+    setLoading(true);
+    try {
+      const data = await api.login(email.trim(), password);
+      if (data.user?.role !== 'admin') {
+        setError('Administrator privileges required.');
+        return;
+      }
+      localStorage.setItem('tub_token', data.token);
+      localStorage.setItem('tub_user', JSON.stringify(data.user));
       navigate('/admin', { replace: true });
-    } else {
-      setError('Invalid admin passcode. Please try again.');
+    } catch (err) {
+      setError(err.message || 'Invalid credentials.');
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -28,17 +42,28 @@ export default function AdminLoginPage() {
         <h1 style={{ fontSize: '1.5rem', margin: 0 }}>Admin Login</h1>
       </div>
       <p style={{ color: '#64748b', marginBottom: '1.5rem', fontSize: '0.95rem' }}>
-        Enter the admin passcode to access the dashboard.
+        Sign in with your administrator account to access the dashboard.
       </p>
       <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
         <input
-          type="password"
-          value={passcode}
+          type="email"
+          value={email}
           onChange={(e) => {
-            setPasscode(e.target.value);
+            setEmail(e.target.value);
             if (error) setError('');
           }}
-          placeholder="Admin passcode"
+          placeholder="Admin email"
+          required
+          style={{ padding: '0.75rem', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '1rem' }}
+        />
+        <input
+          type="password"
+          value={password}
+          onChange={(e) => {
+            setPassword(e.target.value);
+            if (error) setError('');
+          }}
+          placeholder="Password"
           required
           style={{ padding: '0.75rem', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '1rem' }}
         />
