@@ -291,7 +291,7 @@ export default function TripPlannerPage() {
             </form>
 
             {/* Summary */}
-            <div className="card" style={{ padding: 28, background: 'var(--navy)', color: '#fff' }}>
+            <div className="card" style={{ padding: 28, background: 'linear-gradient(135deg, var(--brand-navy) 0%, var(--brand-navy-mid) 100%)', color: '#fff', border: 'none' }}>
               <span className="section-eyebrow">{destination}</span>
               <h2 style={{ color: '#fff', marginBottom: 20 }}>
                 {days} Days • {travellers} {travellers === 1 ? 'Traveller' : 'Travellers'}

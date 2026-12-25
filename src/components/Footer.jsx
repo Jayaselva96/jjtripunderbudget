@@ -12,9 +12,7 @@ export default function Footer() {
         <div className="footer-grid">
           <div>
             <div className="brand" style={{ color: '#FFFFFF', marginBottom: 12 }}>
-              <span className="brand-icon" style={{ backgroundColor: 'rgba(255,255,255,0.12)' }}>
-                <Compass size={20} />
-              </span>
+              <img src="./icon-192.png" alt="JJ Trip Under Budget" style={{ width: 38, height: 38, borderRadius: 10 }} />
               <span>{t.brand}</span>
             </div>
             <p style={{ maxWidth: 320, fontSize: '0.92rem', opacity: 0.8 }}>

@@ -56,7 +56,7 @@ export default function CompareTravelPage() {
           <div
             style={{
               background: 'var(--sage-light)',
-              color: '#2F4C3A',
+              color: 'var(--text-main)',
               padding: '12px 18px',
               borderRadius: 'var(--radius-sm)',
               marginBottom: 24,
@@ -64,6 +64,7 @@ export default function CompareTravelPage() {
               alignItems: 'center',
               gap: 10,
               fontSize: '0.9rem',
+              border: '1px solid var(--border)',
             }}
           >
             <Info size={18} />

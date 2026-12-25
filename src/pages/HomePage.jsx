@@ -8,8 +8,11 @@ import {
   ShieldCheck,
   Wallet,
   Compass,
-  Sparkles,
+  Calculator,
+  Bike,
+  Mountain,
   ArrowRight,
+  Download,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { destinations, CATEGORIES } from '../data/destinations';
@@ -17,7 +20,7 @@ import { budgetTrips } from '../data/budgetTrips';
 import DestinationCard from '../components/DestinationCard';
 
 export default function HomePage() {
-  const { t } = useApp();
+  const { t, installPrompt, promptInstallApp } = useApp();
   const navigate = useNavigate();
 
   const [from, setFrom] = useState('');
@@ -50,8 +53,8 @@ export default function HomePage() {
       {/* Hero */}
       <section className="hero">
         <img
-          src="https://images.unsplash.com/photo-1524492412937-b28074a5d7da?auto=format&fit=crop&w=1600&q=80"
-          alt="Indian landscape"
+          src="./hero-india.jpg"
+          alt="Heritage palace reflected in misty lake at sunrise in India"
           className="hero-bg"
         />
         <div className="hero-overlay" />
@@ -83,7 +86,7 @@ export default function HomePage() {
                 />
               </div>
 
-              <div className="form-group">
+              <div className="form-group hide-xs">
                 <label className="form-label">{t.search.date}</label>
                 <input
                   type="date"
@@ -121,7 +124,7 @@ export default function HomePage() {
                 </select>
               </div>
 
-              <div className="form-group">
+              <div className="form-group hide-xs">
                 <label className="form-label">{t.search.transport}</label>
                 <select
                   className="form-control"
@@ -136,13 +139,64 @@ export default function HomePage() {
               </div>
 
               <button type="submit" className="btn btn-primary" style={{ height: 44 }}>
-                <Search size={18} />
+                <Search size={17} />
                 {t.hero.cta}
               </button>
             </div>
           </form>
         </div>
       </section>
+
+      {/* Quick App Shortcuts Rail */}
+      <div className="container">
+        <div className="quick-rail">
+          <Link to="/planner" className="quick-tile">
+            <span className="quick-tile-icon"><Calculator size={20} /></span>
+            <div>
+              <div className="quick-tile-title">Trip Planner</div>
+              <div className="quick-tile-sub">Cost calculator</div>
+            </div>
+          </Link>
+          <Link to="/compare" className="quick-tile">
+            <span className="quick-tile-icon"><Train size={20} /></span>
+            <div>
+              <div className="quick-tile-title">Compare Travel</div>
+              <div className="quick-tile-sub">Bus, train & flight</div>
+            </div>
+          </Link>
+          <Link to="/bike-rentals" className="quick-tile">
+            <span className="quick-tile-icon"><Bike size={20} /></span>
+            <div>
+              <div className="quick-tile-title">Bike Rentals</div>
+              <div className="quick-tile-sub">Scooters & RE rates</div>
+            </div>
+          </Link>
+          <Link to="/leh-ladakh" className="quick-tile">
+            <span className="quick-tile-icon"><Mountain size={20} /></span>
+            <div>
+              <div className="quick-tile-title">Leh-Ladakh</div>
+              <div className="quick-tile-sub">High-altitude guide</div>
+            </div>
+          </Link>
+        </div>
+
+        {installPrompt && (
+          <div className="install-banner">
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+              <img src="./icon-192.png" alt="" style={{ width: 42, height: 42, borderRadius: 11 }} />
+              <div>
+                <div style={{ fontWeight: 700, fontSize: '0.96rem' }}>Install JJ Trip Under Budget</div>
+                <div style={{ fontSize: '0.82rem', opacity: 0.84 }}>
+                  Add to your home screen for instant offline trip planning.
+                </div>
+              </div>
+            </div>
+            <button type="button" className="btn btn-primary btn-sm" onClick={promptInstallApp}>
+              <Download size={15} /> Install App
+            </button>
+          </div>
+        )}
+      </div>
 
       {/* Popular Destinations */}
       <section className="section">
@@ -153,8 +207,8 @@ export default function HomePage() {
               <h2 className="section-title">{t.sections.popular}</h2>
               <p className="section-subtitle">{t.sections.popularSub}</p>
             </div>
-            <Link to="/places" className="btn btn-outline">
-              {t.sections.viewAll} <ArrowRight size={16} />
+            <Link to="/places" className="btn btn-outline btn-sm">
+              {t.sections.viewAll} <ArrowRight size={15} />
             </Link>
           </div>
           <div className="grid-cards">
@@ -174,13 +228,13 @@ export default function HomePage() {
               <h2 className="section-title">{t.sections.categories}</h2>
             </div>
           </div>
-          <div className="chip-group">
+          <div className="chip-group scroll-x">
             {categoryList.map((cat) => (
               <Link
                 key={cat}
                 to={`/explore?category=${encodeURIComponent(cat)}`}
                 className="chip"
-                style={{ padding: '10px 18px', fontSize: '0.92rem' }}
+                style={{ padding: '10px 18px', fontSize: '0.9rem' }}
               >
                 {t.categories[cat] || cat}
               </Link>
@@ -198,8 +252,8 @@ export default function HomePage() {
               <h2 className="section-title">{t.sections.trending}</h2>
               <p className="section-subtitle">{t.sections.trendingSub}</p>
             </div>
-            <Link to="/budget-trips" className="btn btn-outline">
-              {t.sections.viewAll} <ArrowRight size={16} />
+            <Link to="/budget-trips" className="btn btn-outline btn-sm">
+              {t.sections.viewAll} <ArrowRight size={15} />
             </Link>
           </div>
           <div className="grid-cards">
@@ -236,35 +290,21 @@ export default function HomePage() {
       {/* Compare Travel Intro */}
       <section className="section section-alt">
         <div className="container">
-          <div
-            style={{
-              background: 'var(--navy)',
-              color: 'var(--white)',
-              borderRadius: 'var(--radius-lg)',
-              padding: '44px 36px',
-              display: 'flex',
-              flexWrap: 'wrap',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              gap: 24,
-            }}
-          >
-            <div style={{ maxWidth: 600 }}>
+          <div className="cta-banner">
+            <div style={{ maxWidth: 580 }}>
               <span className="section-eyebrow">{t.common.sampleEstimate}</span>
-              <h2 style={{ color: 'var(--white)', fontSize: '2rem', marginBottom: 10 }}>
-                {t.sections.compareIntroTitle}
-              </h2>
-              <p style={{ color: 'rgba(255,255,255,0.82)' }}>{t.sections.compareIntroSub}</p>
+              <h2>{t.sections.compareIntroTitle}</h2>
+              <p>{t.sections.compareIntroSub}</p>
             </div>
-            <div style={{ display: 'flex', gap: 16, alignItems: 'center', flexWrap: 'wrap' }}>
-              <span className="badge" style={{ background: 'rgba(255,255,255,0.12)', color: '#fff', padding: '10px 14px' }}>
-                <Bus size={16} /> {t.search.bus}
+            <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
+              <span className="badge" style={{ background: 'rgba(255,255,255,0.12)', color: '#fff', padding: '9px 13px' }}>
+                <Bus size={15} /> {t.search.bus}
               </span>
-              <span className="badge" style={{ background: 'rgba(255,255,255,0.12)', color: '#fff', padding: '10px 14px' }}>
-                <Train size={16} /> {t.search.train}
+              <span className="badge" style={{ background: 'rgba(255,255,255,0.12)', color: '#fff', padding: '9px 13px' }}>
+                <Train size={15} /> {t.search.train}
               </span>
-              <span className="badge" style={{ background: 'rgba(255,255,255,0.12)', color: '#fff', padding: '10px 14px' }}>
-                <Plane size={16} /> {t.search.flight}
+              <span className="badge" style={{ background: 'rgba(255,255,255,0.12)', color: '#fff', padding: '9px 13px' }}>
+                <Plane size={15} /> {t.search.flight}
               </span>
               <Link to="/compare" className="btn btn-primary">
                 {t.sections.compareBtn}
@@ -295,29 +335,29 @@ export default function HomePage() {
       {/* Why TripUnderBudget */}
       <section className="section section-alt">
         <div className="container">
-          <h2 className="section-title" style={{ marginBottom: 32, textAlign: 'center' }}>
+          <h2 className="section-title" style={{ marginBottom: 28, textAlign: 'center' }}>
             {t.sections.whyTitle}
           </h2>
           <div className="grid-cards">
-            <div className="card" style={{ padding: 28 }}>
-              <Compass size={28} color="var(--orange)" />
-              <h3 style={{ margin: '14px 0 8px' }}>All 28 States & 8 UTs</h3>
-              <p style={{ color: 'var(--text-muted)', fontSize: '0.92rem' }}>
+            <div className="card" style={{ padding: 26 }}>
+              <Compass size={26} color="var(--orange)" />
+              <h3 style={{ margin: '12px 0 8px' }}>All 28 States & 8 UTs</h3>
+              <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>
                 Discover iconic landmarks and quiet hidden gems across every corner of India.
               </p>
             </div>
-            <div className="card" style={{ padding: 28 }}>
-              <Wallet size={28} color="var(--orange)" />
-              <h3 style={{ margin: '14px 0 8px' }}>Transparent Budget Estimates</h3>
-              <p style={{ color: 'var(--text-muted)', fontSize: '0.92rem' }}>
+            <div className="card" style={{ padding: 26 }}>
+              <Wallet size={26} color="var(--orange)" />
+              <h3 style={{ margin: '12px 0 8px' }}>Transparent Budget Estimates</h3>
+              <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>
                 Plan realistically with sample daily stay, food, and transport breakdowns.
               </p>
             </div>
-            <div className="card" style={{ padding: 28 }}>
-              <ShieldCheck size={28} color="var(--orange)" />
-              <h3 style={{ margin: '14px 0 8px' }}>Bilingual & Private</h3>
-              <p style={{ color: 'var(--text-muted)', fontSize: '0.92rem' }}>
-                Switch seamlessly between English and தமிழ், with plans saved locally in your browser.
+            <div className="card" style={{ padding: 26 }}>
+              <ShieldCheck size={26} color="var(--orange)" />
+              <h3 style={{ margin: '12px 0 8px' }}>Offline-First & Bilingual</h3>
+              <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>
+                Switch seamlessly between English and தமிழ், with plans saved offline on your device.
               </p>
             </div>
           </div>

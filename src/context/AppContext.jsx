@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { translations } from '../data/translations';
 import {
   getLanguage,
@@ -8,8 +8,12 @@ import {
   getSavedPlans,
   saveTripPlan,
   removeTripPlan,
+  normalizePlan,
+  getLocalUsers,
+  saveLocalUsers,
 } from '../utils/storage';
-import { api } from '../utils/api';
+import { api, hasConfiguredBackend } from '../utils/api';
+import { configureNativeShell, triggerHaptic } from '../utils/native';
 
 const AppContext = createContext();
 
@@ -18,6 +22,9 @@ export function AppProvider({ children }) {
   const [theme, setTheme] = useState(() => localStorage.getItem('tub_theme') || 'light');
   const [savedIds, setSavedIds] = useState(getSavedDestinations);
   const [savedPlans, setSavedPlans] = useState(getSavedPlans);
+  const [isOnline, setIsOnline] = useState(() => (typeof navigator !== 'undefined' ? navigator.onLine : true));
+  const [toasts, setToasts] = useState([]);
+  const [installPrompt, setInstallPrompt] = useState(null);
   const [user, setUser] = useState(() => {
     try {
       const raw = localStorage.getItem('tub_user');
@@ -27,87 +34,229 @@ export function AppProvider({ children }) {
     }
   });
 
+  const showToast = useCallback((message, icon = 'info') => {
+    const id = Date.now() + Math.random();
+    setToasts((prev) => [...prev.slice(-2), { id, message, icon }]);
+    setTimeout(() => {
+      setToasts((prev) => prev.filter((item) => item.id !== id));
+    }, 2600);
+  }, []);
+
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
     localStorage.setItem('tub_theme', theme);
+    configureNativeShell(theme);
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) {
+      metaTheme.setAttribute('content', theme === 'dark' ? '#0B1220' : '#0D223D');
+    }
   }, [theme]);
 
   useEffect(() => {
+    const handleOnline = () => {
+      setIsOnline(true);
+      showToast('Back online', 'success');
+    };
+    const handleOffline = () => {
+      setIsOnline(false);
+      showToast('Offline mode — saved data available', 'info');
+    };
+    window.addEventListener('online', handleOnline);
+    window.addEventListener('offline', handleOffline);
+    return () => {
+      window.removeEventListener('online', handleOnline);
+      window.removeEventListener('offline', handleOffline);
+    };
+  }, [showToast]);
+
+  useEffect(() => {
+    const onBeforeInstall = (e) => {
+      e.preventDefault();
+      setInstallPrompt(e);
+    };
+    const onAppInstalled = () => {
+      setInstallPrompt(null);
+      showToast('JJ Trip app installed!', 'success');
+    };
+    window.addEventListener('beforeinstallprompt', onBeforeInstall);
+    window.addEventListener('appinstalled', onAppInstalled);
+    return () => {
+      window.removeEventListener('beforeinstallprompt', onBeforeInstall);
+      window.removeEventListener('appinstalled', onAppInstalled);
+    };
+  }, [showToast]);
+
+  const promptInstallApp = async () => {
+    if (!installPrompt) return false;
+    installPrompt.prompt();
+    const { outcome } = await installPrompt.userChoice;
+    if (outcome === 'accepted') {
+      setInstallPrompt(null);
+      return true;
+    }
+    return false;
+  };
+
+  useEffect(() => {
+    if (!hasConfiguredBackend || !user) return;
     api
       .getSavedTrips()
       .then((trips) => {
-        if (Array.isArray(trips)) setSavedPlans(trips);
+        if (Array.isArray(trips)) setSavedPlans(trips.map(normalizePlan));
       })
       .catch(() => {
-        // Fallback to localStorage if backend is unreachable
+        // Keep localStorage plans offline
       });
   }, [user]);
 
   const loginUser = async (email, password) => {
-    const data = await api.login(email, password);
-    localStorage.setItem('tub_token', data.token);
-    localStorage.setItem('tub_user', JSON.stringify(data.user));
-    setUser(data.user);
-    return data.user;
+    const normalizedEmail = email.trim().toLowerCase();
+    if (hasConfiguredBackend) {
+      try {
+        const data = await api.login(normalizedEmail, password);
+        localStorage.setItem('tub_token', data.token);
+        localStorage.setItem('tub_user', JSON.stringify(data.user));
+        setUser(data.user);
+        showToast(`Welcome back, ${data.user.name.split(' ')[0]}!`, 'success');
+        return data.user;
+      } catch (err) {
+        if (err.message !== 'OFFLINE_MODE') throw err;
+      }
+    }
+
+    // Offline-first local account sign-in
+    const users = getLocalUsers();
+    const match = users.find((u) => u.email === normalizedEmail);
+    if (!match || match.password !== password) {
+      throw new Error('Account not found on this device or password does not match.');
+    }
+    const safeUser = { name: match.name, email: match.email, role: 'user', local: true };
+    localStorage.setItem('tub_token', `local_${Date.now()}`);
+    localStorage.setItem('tub_user', JSON.stringify(safeUser));
+    setUser(safeUser);
+    showToast(`Welcome back, ${safeUser.name.split(' ')[0]}!`, 'success');
+    return safeUser;
   };
 
   const registerUser = async (name, email, password) => {
-    const data = await api.register(name, email, password);
-    localStorage.setItem('tub_token', data.token);
-    localStorage.setItem('tub_user', JSON.stringify(data.user));
-    setUser(data.user);
-    return data.user;
+    const normalizedEmail = email.trim().toLowerCase();
+    if (hasConfiguredBackend) {
+      try {
+        const data = await api.register(name.trim(), normalizedEmail, password);
+        localStorage.setItem('tub_token', data.token);
+        localStorage.setItem('tub_user', JSON.stringify(data.user));
+        setUser(data.user);
+        showToast(`Account created for ${data.user.name.split(' ')[0]}!`, 'success');
+        return data.user;
+      } catch (err) {
+        if (err.message !== 'OFFLINE_MODE') throw err;
+      }
+    }
+
+    const users = getLocalUsers();
+    if (users.some((u) => u.email === normalizedEmail)) {
+      throw new Error('An account with this email already exists on this device.');
+    }
+    const newRecord = { name: name.trim(), email: normalizedEmail, password };
+    saveLocalUsers([...users, newRecord]);
+    const safeUser = { name: newRecord.name, email: newRecord.email, role: 'user', local: true };
+    localStorage.setItem('tub_token', `local_${Date.now()}`);
+    localStorage.setItem('tub_user', JSON.stringify(safeUser));
+    setUser(safeUser);
+    showToast(`Welcome, ${safeUser.name.split(' ')[0]}!`, 'success');
+    return safeUser;
+  };
+
+  const resetLocalPassword = async (email, newPassword) => {
+    const normalizedEmail = email.trim().toLowerCase();
+    if (hasConfiguredBackend) {
+      try {
+        return await api.forgotPassword(normalizedEmail, newPassword);
+      } catch (err) {
+        if (err.message !== 'OFFLINE_MODE') throw err;
+      }
+    }
+    const users = getLocalUsers();
+    const idx = users.findIndex((u) => u.email === normalizedEmail);
+    if (idx === -1) {
+      throw new Error('No local account found with that email.');
+    }
+    users[idx] = { ...users[idx], password: newPassword };
+    saveLocalUsers(users);
+    return { message: 'Password updated on this device. You can now sign in.' };
   };
 
   const logoutUser = () => {
     localStorage.removeItem('tub_token');
     localStorage.removeItem('tub_user');
     setUser(null);
+    showToast('Signed out', 'info');
   };
 
   const toggleTheme = () => {
+    triggerHaptic('light');
     setTheme((prev) => (prev === 'light' ? 'dark' : 'light'));
   };
 
   const toggleLanguage = () => {
+    triggerHaptic('light');
     const next = lang === 'en' ? 'ta' : 'en';
     setLang(next);
     setLanguageStorage(next);
+    showToast(next === 'ta' ? 'மொழி: தமிழ்' : 'Language: English', 'info');
   };
 
   const handleToggleSave = (id) => {
+    triggerHaptic('medium');
+    const existed = savedIds.includes(id);
     const updated = toggleSavedDestination(id);
     setSavedIds(updated);
+    showToast(existed ? 'Removed from saved places' : 'Saved for offline viewing', 'success');
   };
 
   const handleSavePlan = async (plan) => {
-    try {
-      const created = await api.saveTrip({
-        title: plan.title || plan.destination || 'My Trip',
-        destinationId: plan.destinationId,
-        destination: plan.destination || plan.title || 'Unknown',
-        state: plan.state || '',
-        budget: Number(plan.budget || plan.estimatedTotal || 0),
-        days: Number(plan.days || 1),
-        travelers: Number(plan.travelers || 1),
-        notes: plan.notes || '',
-        itinerary: plan.itinerary || [],
-      });
-      setSavedPlans((prev) => [created, ...prev]);
-    } catch {
-      const updated = saveTripPlan(plan);
-      setSavedPlans(updated);
+    triggerHaptic('medium');
+    const normalized = normalizePlan(plan);
+    if (hasConfiguredBackend && user && !user.local) {
+      try {
+        const created = await api.saveTrip({
+          title: normalized.destination,
+          destinationId: normalized.destinationId,
+          destination: normalized.destination,
+          state: normalized.state || '',
+          budget: normalized.totalCost,
+          days: normalized.days,
+          travelers: normalized.travellers,
+          notes: normalized.notes || '',
+          itinerary: normalized.itinerary || [],
+        });
+        setSavedPlans((prev) => [normalizePlan({ ...normalized, ...created }), ...prev]);
+        showToast('Trip plan synced & saved!', 'success');
+        return;
+      } catch {
+        // Fall through to local save
+      }
     }
+    const updated = saveTripPlan(normalized);
+    setSavedPlans(updated);
+    showToast('Trip plan saved offline!', 'success');
   };
 
   const handleRemovePlan = async (id) => {
-    try {
-      await api.deleteSavedTrip(id);
-      setSavedPlans((prev) => prev.filter((p) => (p._id || p.id) !== id));
-    } catch {
-      const updated = removeTripPlan(id);
-      setSavedPlans(updated);
+    triggerHaptic('light');
+    if (hasConfiguredBackend && user && !user.local) {
+      try {
+        await api.deleteSavedTrip(id);
+        setSavedPlans((prev) => prev.filter((p) => String(p._id || p.id) !== String(id)));
+        showToast('Trip plan removed', 'info');
+        return;
+      } catch {
+        // Fall through to local remove
+      }
     }
+    const updated = removeTripPlan(id);
+    setSavedPlans(updated);
+    showToast('Trip plan removed', 'info');
   };
 
   const t = translations[lang] || translations.en;
@@ -120,18 +269,34 @@ export function AppProvider({ children }) {
         toggleLanguage,
         theme,
         toggleTheme,
+        isOnline,
         savedIds,
         handleToggleSave,
         savedPlans,
         user,
         loginUser,
         registerUser,
+        resetLocalPassword,
         logoutUser,
         handleSavePlan,
         handleRemovePlan,
+        showToast,
+        installPrompt,
+        promptInstallApp,
+        hasConfiguredBackend,
       }}
     >
       {children}
+      {toasts.length > 0 && (
+        <div className="toast-container" role="status" aria-live="polite">
+          {toasts.map((item) => (
+            <div key={item.id} className="toast">
+              <span>{item.icon === 'success' ? '✓' : '•'}</span>
+              <span>{item.message}</span>
+            </div>
+          ))}
+        </div>
+      )}
     </AppContext.Provider>
   );
 }
