@@ -1,8 +1,10 @@
-import React from 'react';
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import React, { useEffect } from 'react';
+import { HashRouter, Routes, Route, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { AppProvider } from './context/AppContext';
 import Navbar from './components/Navbar';
+import BottomNav from './components/BottomNav';
 import Footer from './components/Footer';
+import SplashScreen from './components/SplashScreen';
 import HomePage from './pages/HomePage';
 import ExploreIndiaPage from './pages/ExploreIndiaPage';
 import PlacesToVisitPage from './pages/PlacesToVisitPage';
@@ -17,18 +19,55 @@ import BikeRentalsPage from './pages/BikeRentalsPage';
 import LehLadakhPage from './pages/LehLadakhPage';
 import TripChatbot from './components/TripChatbot';
 import { isAdminAuthenticated } from './utils/storage';
+import { isNativePlatform } from './utils/native';
 
 function ProtectedAdminRoute({ children }) {
   return isAdminAuthenticated() ? children : <Navigate to="/admin/login" replace />;
 }
 
+function AppLifecycle() {
+  const { pathname } = useLocation();
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!isNativePlatform()) return undefined;
+    let listenerHandle = null;
+    import('@capacitor/app')
+      .then(({ App: CapApp }) => {
+        return CapApp.addListener('backButton', ({ canGoBack }) => {
+          if (pathname !== '/' && (canGoBack || window.history.length > 1)) {
+            navigate(-1);
+          } else {
+            CapApp.exitApp();
+          }
+        });
+      })
+      .then((handle) => {
+        listenerHandle = handle;
+      })
+      .catch(() => {});
+
+    return () => {
+      if (listenerHandle?.remove) listenerHandle.remove();
+    };
+  }, [pathname, navigate]);
+
+  return null;
+}
+
 export default function App() {
   return (
     <AppProvider>
-      <BrowserRouter>
-        <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+      <HashRouter>
+        <AppLifecycle />
+        <SplashScreen />
+        <div className="app-shell">
           <Navbar />
-          <main style={{ flex: 1 }}>
+          <main className="app-main">
             <Routes>
               <Route path="/" element={<HomePage />} />
               <Route path="/explore" element={<ExploreIndiaPage />} />
@@ -49,12 +88,14 @@ export default function App() {
                   </ProtectedAdminRoute>
                 }
               />
+              <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
           </main>
           <Footer />
+          <BottomNav />
           <TripChatbot />
         </div>
-      </BrowserRouter>
+      </HashRouter>
     </AppProvider>
   );
 }

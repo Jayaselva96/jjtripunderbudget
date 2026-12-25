@@ -179,10 +179,11 @@ export default function TripChatbot() {
       const res = await api.aiChat(nextMessages, chatLang);
       if (res?.reply) {
         setMessages((prev) => [...prev, { role: 'bot', text: res.reply }]);
+        setLoading(false);
         return;
       }
     } catch {
-      // Fall back to local context-aware planner when backend/AI key is unavailable
+      // Fall back instantaneously to local context-aware planner
     } finally {
       setLoading(false);
     }
@@ -196,65 +197,50 @@ export default function TripChatbot() {
   return (
     <>
       {!open && (
-        <button
-          type="button"
-          onClick={() => setOpen(true)}
-          aria-label="Open JJ Travel AI"
-          style={{
-            position: 'fixed',
-            bottom: 24,
-            right: 24,
-            zIndex: 999,
-            background: 'var(--teal, #0f766e)',
-            color: '#fff',
-            border: 'none',
-            borderRadius: 999,
-            padding: '12px 18px',
-            display: 'flex',
-            alignItems: 'center',
-            gap: 8,
-            boxShadow: '0 8px 24px rgba(15, 23, 42, 0.22)',
-            cursor: 'pointer',
-            fontWeight: 600,
-            fontSize: '0.92rem',
-          }}
-        >
-          <MessageCircle size={19} />
-          <span>JJ Travel AI</span>
-        </button>
+        <div className="chatbot-fab-wrap">
+          <button
+            type="button"
+            className="chatbot-fab-btn"
+            onClick={() => setOpen(true)}
+            aria-label="Open JJ Travel AI"
+            style={{
+              background: '#0F766E',
+              color: '#FFFFFF',
+              border: 'none',
+              borderRadius: 999,
+              padding: '12px 18px',
+              display: 'flex',
+              alignItems: 'center',
+              gap: 8,
+              boxShadow: '0 10px 26px rgba(13, 34, 61, 0.34)',
+              cursor: 'pointer',
+              fontWeight: 700,
+              fontSize: '0.88rem',
+            }}
+          >
+            <MessageCircle size={21} />
+            <span className="chatbot-fab-label">JJ Travel AI</span>
+          </button>
+        </div>
       )}
 
       {open && (
-        <div
-          className="card"
-          style={{
-            position: 'fixed',
-            bottom: 20,
-            right: 20,
-            width: 'min(390px, calc(100vw - 24px))',
-            height: 'min(520px, calc(100vh - 40px))',
-            zIndex: 1000,
-            display: 'flex',
-            flexDirection: 'column',
-            overflow: 'hidden',
-            boxShadow: '0 14px 36px rgba(15, 23, 42, 0.28)',
-          }}
-        >
+        <div className="chatbot-window">
           <div
             style={{
-              background: 'var(--teal, #0f766e)',
-              color: '#fff',
-              padding: '12px 14px',
+              background: 'linear-gradient(135deg, #0D223D 0%, #0F766E 100%)',
+              color: '#FFFFFF',
+              padding: '13px 16px',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
             }}
           >
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <Sparkles size={18} />
+            <div style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
+              <Sparkles size={18} color="#F28C45" />
               <div>
-                <div style={{ fontWeight: 700, fontSize: '0.95rem', lineHeight: 1.2 }}>JJ Travel AI</div>
-                <div style={{ fontSize: '0.72rem', opacity: 0.9 }}>Your Personal India Travel Planner</div>
+                <div style={{ fontWeight: 700, fontSize: '0.94rem', lineHeight: 1.2 }}>JJ Travel AI</div>
+                <div style={{ fontSize: '0.72rem', opacity: 0.88 }}>Offline & Live India Planner</div>
               </div>
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -265,10 +251,11 @@ export default function TripChatbot() {
                 style={{
                   background: 'rgba(255,255,255,0.18)',
                   border: 'none',
-                  color: '#fff',
+                  color: '#FFFFFF',
                   borderRadius: 999,
-                  padding: '4px 8px',
-                  fontSize: '0.75rem',
+                  padding: '4px 9px',
+                  fontSize: '0.74rem',
+                  fontWeight: 600,
                   cursor: 'pointer',
                   display: 'inline-flex',
                   alignItems: 'center',
@@ -282,7 +269,7 @@ export default function TripChatbot() {
                 type="button"
                 onClick={() => setOpen(false)}
                 aria-label="Close chat"
-                style={{ background: 'none', border: 'none', color: '#fff', cursor: 'pointer' }}
+                style={{ background: 'none', border: 'none', color: '#FFFFFF', cursor: 'pointer', padding: 2 }}
               >
                 <X size={18} />
               </button>
@@ -297,7 +284,7 @@ export default function TripChatbot() {
               display: 'flex',
               flexDirection: 'column',
               gap: 10,
-              background: 'var(--bg-alt, #f8fafc)',
+              background: 'var(--bg-ivory-alt)',
             }}
           >
             {messages.map((m, i) => (
@@ -306,17 +293,24 @@ export default function TripChatbot() {
                 style={{
                   alignSelf: m.role === 'user' ? 'flex-end' : 'flex-start',
                   maxWidth: '86%',
-                  padding: '9px 12px',
-                  borderRadius: 12,
+                  padding: '10px 13px',
+                  borderRadius: m.role === 'user' ? '14px 14px 4px 14px' : '14px 14px 14px 4px',
                   fontSize: '0.86rem',
                   lineHeight: 1.5,
                   whiteSpace: 'pre-line',
-                  background: m.role === 'user' ? 'var(--teal, #0f766e)' : 'var(--card-bg, #fff)',
-                  color: m.role === 'user' ? '#fff' : 'var(--text, #0f172a)',
-                  border: m.role === 'bot' ? '1px solid var(--border, #e2e8f0)' : 'none',
+                  background: m.role === 'user' ? '#0F766E' : 'var(--card-bg)',
+                  color: m.role === 'user' ? '#FFFFFF' : 'var(--text-main)',
+                  border: m.role === 'bot' ? '1px solid var(--border)' : 'none',
+                  boxShadow: 'var(--shadow-xs)',
                 }}
               >
-                {m.text}
+                {m.text.split(/(\*\*.*?\*\*)/g).map((part, idx) =>
+                  part.startsWith('**') && part.endsWith('**') ? (
+                    <strong key={idx}>{part.slice(2, -2)}</strong>
+                  ) : (
+                    part
+                  )
+                )}
               </div>
             ))}
             {loading && (
@@ -326,8 +320,8 @@ export default function TripChatbot() {
                   padding: '8px 12px',
                   borderRadius: 12,
                   fontSize: '0.84rem',
-                  background: 'var(--card-bg, #fff)',
-                  border: '1px solid var(--border, #e2e8f0)',
+                  background: 'var(--card-bg)',
+                  border: '1px solid var(--border)',
                   display: 'inline-flex',
                   alignItems: 'center',
                   gap: 6,
@@ -343,12 +337,12 @@ export default function TripChatbot() {
 
           <div
             style={{
-              padding: '7px 10px',
+              padding: '8px 10px',
               display: 'flex',
               gap: 6,
               overflowX: 'auto',
-              borderTop: '1px solid var(--border, #e2e8f0)',
-              background: 'var(--card-bg, #fff)',
+              borderTop: '1px solid var(--border)',
+              background: 'var(--card-bg)',
             }}
           >
             {quickPrompts.map((qp) => (
@@ -359,11 +353,12 @@ export default function TripChatbot() {
                 style={{
                   whiteSpace: 'nowrap',
                   fontSize: '0.74rem',
-                  padding: '5px 10px',
+                  fontWeight: 500,
+                  padding: '5px 11px',
                   borderRadius: 999,
-                  border: '1px solid var(--border, #cbd5e1)',
-                  background: 'transparent',
-                  color: 'var(--text, #0f172a)',
+                  border: '1px solid var(--border)',
+                  background: 'var(--bg-ivory-alt)',
+                  color: 'var(--text-main)',
                   cursor: 'pointer',
                 }}
               >
@@ -381,24 +376,24 @@ export default function TripChatbot() {
               display: 'flex',
               gap: 8,
               padding: 10,
-              borderTop: '1px solid var(--border, #e2e8f0)',
-              background: 'var(--card-bg, #fff)',
+              borderTop: '1px solid var(--border)',
+              background: 'var(--card-bg)',
             }}
           >
             <input
               type="text"
-              className="form-input"
+              className="form-control"
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder={chatLang === 'ta' ? 'பயணம் பற்றி கேளுங்கள்...' : 'Ask about any India trip...'}
-              style={{ flex: 1, padding: '8px 10px', fontSize: '0.88rem' }}
+              style={{ flex: 1, height: 40, fontSize: '0.87rem' }}
             />
             <button
               type="submit"
               className="btn btn-primary"
               disabled={loading}
               aria-label="Send message"
-              style={{ padding: '8px 12px' }}
+              style={{ height: 40, width: 42, padding: 0 }}
             >
               <Send size={16} />
             </button>

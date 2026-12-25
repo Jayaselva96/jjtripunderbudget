@@ -1,0 +1,27 @@
+{
+  "appId": "com.jjtripunderbudget.app",
+  "appName": "JJ Trip Under Budget",
+  "webDir": "dist",
+  "backgroundColor": "#0D223D",
+  "android": {
+    "backgroundColor": "#0D223D",
+    "allowMixedContent": false,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": false
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 900,
+      "launchAutoHide": true,
+      "backgroundColor": "#0D223D",
+      "androidSplashResourceName": "splash",
+      "androidScaleType": "CENTER_CROP",
+      "showSpinner": false
+    },
+    "StatusBar": {
+      "style": "DARK",
+      "backgroundColor": "#0D223D",
+      "overlaysWebView": false
+    }
+  }
+}

@@ -1,11 +1,10 @@
 import React, { useState, useMemo } from 'react';
 import { createPortal } from 'react-dom';
-import { X, RefreshCw } from 'lucide-react';
+import { X, RefreshCw, ShieldCheck } from 'lucide-react';
 import { useApp } from '../context/AppContext';
-import { api } from '../utils/api';
 
 export default function AuthModal({ onClose }) {
-  const { loginUser, registerUser } = useApp();
+  const { loginUser, registerUser, resetLocalPassword, hasConfiguredBackend } = useApp();
   const [mode, setMode] = useState('login'); // 'login' | 'register' | 'forgot'
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -55,14 +54,14 @@ export default function AuthModal({ onClose }) {
         await registerUser(name, email, password);
         onClose();
       } else {
-        const res = await api.forgotPassword(email, password);
+        const res = await resetLocalPassword(email, password);
         setSuccess(res.message || 'Password updated! You can now sign in.');
         setMode('login');
         setPassword('');
         setCaptchaInput('');
       }
     } catch (err) {
-      setError(err.message || 'Request failed. Please check your connection.');
+      setError(err.message || 'Request failed. Please try again.');
     } finally {
       setLoading(false);
     }
@@ -73,7 +72,8 @@ export default function AuthModal({ onClose }) {
       style={{
         position: 'fixed',
         inset: 0,
-        background: 'rgba(15, 23, 42, 0.65)',
+        background: 'rgba(7, 17, 32, 0.65)',
+        backdropFilter: 'blur(4px)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -84,7 +84,15 @@ export default function AuthModal({ onClose }) {
     >
       <div
         className="card"
-        style={{ width: '100%', maxWidth: 420, padding: 26, position: 'relative', maxHeight: '90vh', overflowY: 'auto' }}
+        style={{
+          width: '100%',
+          maxWidth: 420,
+          padding: 26,
+          position: 'relative',
+          maxHeight: '90vh',
+          overflowY: 'auto',
+          borderRadius: 22,
+        }}
         onClick={(e) => e.stopPropagation()}
       >
         <button
@@ -95,35 +103,66 @@ export default function AuthModal({ onClose }) {
             position: 'absolute',
             top: 14,
             right: 14,
-            background: 'none',
-            border: 'none',
+            background: 'var(--bg-ivory-alt)',
+            border: '1px solid var(--border)',
+            borderRadius: '50%',
+            width: 32,
+            height: 32,
+            display: 'grid',
+            placeItems: 'center',
             cursor: 'pointer',
             color: 'var(--text-muted)',
           }}
         >
-          <X size={20} />
+          <X size={16} />
         </button>
 
-        <h3 style={{ marginBottom: 6 }}>
-          {mode === 'login' ? 'Sign In to Sync Trips' : mode === 'register' ? 'Create Account' : 'Reset Password'}
-        </h3>
-        <p style={{ fontSize: '0.88rem', color: 'var(--text-muted)', marginBottom: 16 }}>
-          {mode === 'login'
-            ? 'Access your saved trip plans across any device.'
-            : mode === 'register'
-              ? 'Save and sync your budget trip plans everywhere.'
-              : 'Enter your registered email and a new password.'}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
+          <img src="./icon-192.png" alt="" style={{ width: 34, height: 34, borderRadius: 9 }} />
+          <h3 style={{ fontSize: '1.25rem' }}>
+            {mode === 'login' ? 'Welcome Back' : mode === 'register' ? 'Create Account' : 'Reset Password'}
+          </h3>
+        </div>
+        <p style={{ fontSize: '0.86rem', color: 'var(--text-muted)', marginBottom: 14 }}>
+          {hasConfiguredBackend
+            ? mode === 'login'
+              ? 'Sign in to sync your saved trips across devices.'
+              : mode === 'register'
+                ? 'Save and sync your budget trip plans everywhere.'
+                : 'Enter your registered email and a new password.'
+            : 'Offline-first profile — stored securely on this device.'}
         </p>
+
+        {!hasConfiguredBackend && (
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 8,
+              background: 'var(--teal-light)',
+              color: 'var(--teal)',
+              padding: '8px 12px',
+              borderRadius: 10,
+              fontSize: '0.78rem',
+              fontWeight: 600,
+              marginBottom: 14,
+            }}
+          >
+            <ShieldCheck size={15} />
+            <span>Works offline without needing a live server.</span>
+          </div>
+        )}
 
         {error && (
           <div
             style={{
-              background: '#fee2e2',
-              color: '#b91c1c',
-              padding: '8px 12px',
-              borderRadius: 8,
-              fontSize: '0.85rem',
+              background: 'var(--danger-bg)',
+              color: 'var(--danger)',
+              padding: '9px 12px',
+              borderRadius: 10,
+              fontSize: '0.84rem',
               marginBottom: 12,
+              fontWeight: 500,
             }}
           >
             {error}
@@ -133,12 +172,13 @@ export default function AuthModal({ onClose }) {
         {success && (
           <div
             style={{
-              background: '#dcfce7',
-              color: '#166534',
-              padding: '8px 12px',
-              borderRadius: 8,
-              fontSize: '0.85rem',
+              background: 'var(--success-bg)',
+              color: 'var(--success)',
+              padding: '9px 12px',
+              borderRadius: 10,
+              fontSize: '0.84rem',
               marginBottom: 12,
+              fontWeight: 500,
             }}
           >
             {success}
@@ -151,7 +191,7 @@ export default function AuthModal({ onClose }) {
               <label className="form-label">Name</label>
               <input
                 type="text"
-                className="form-input"
+                className="form-control"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 required
@@ -163,7 +203,7 @@ export default function AuthModal({ onClose }) {
             <label className="form-label">Email</label>
             <input
               type="email"
-              className="form-input"
+              className="form-control"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
@@ -174,7 +214,7 @@ export default function AuthModal({ onClose }) {
             <label className="form-label">{mode === 'forgot' ? 'New Password' : 'Password'}</label>
             <input
               type="password"
-              className="form-input"
+              className="form-control"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
@@ -182,7 +222,7 @@ export default function AuthModal({ onClose }) {
               placeholder={mode === 'login' ? 'Enter your password' : 'Min 8 chars: A-Z, a-z, 0-9, symbol'}
             />
             {mode !== 'login' && (
-              <small style={{ color: 'var(--text-muted)', fontSize: '0.76rem' }}>
+              <small style={{ color: 'var(--text-muted)', fontSize: '0.75rem' }}>
                 Must include uppercase, lowercase, number, and symbol (8+ chars).
               </small>
             )}
@@ -190,12 +230,10 @@ export default function AuthModal({ onClose }) {
 
           <div className="form-group">
             <label className="form-label" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <span>Verification: What is {challenge.a} + {challenge.b}?</span>
+              <span>Verify: {challenge.a} + {challenge.b} = ?</span>
               <button
                 type="button"
                 onClick={refreshCaptcha}
-                aria-label="Refresh verification"
-                title="Refresh verification"
                 style={{
                   background: 'none',
                   border: 'none',
@@ -204,17 +242,18 @@ export default function AuthModal({ onClose }) {
                   display: 'inline-flex',
                   alignItems: 'center',
                   gap: 4,
-                  fontSize: '0.78rem',
+                  fontSize: '0.76rem',
                   fontWeight: 600,
                 }}
               >
-                <RefreshCw size={14} />
+                <RefreshCw size={13} />
                 <span>Refresh</span>
               </button>
             </label>
             <input
               type="text"
-              className="form-input"
+              inputMode="numeric"
+              className="form-control"
               value={captchaInput}
               onChange={(e) => setCaptchaInput(e.target.value)}
               required
@@ -233,7 +272,7 @@ export default function AuthModal({ onClose }) {
           </button>
         </form>
 
-        <div style={{ marginTop: 14, textAlign: 'center', fontSize: '0.85rem', display: 'flex', flexDirection: 'column', gap: 6 }}>
+        <div style={{ marginTop: 14, textAlign: 'center', fontSize: '0.84rem', display: 'flex', flexDirection: 'column', gap: 6 }}>
           {mode === 'login' && (
             <>
               <button
@@ -258,7 +297,7 @@ export default function AuthModal({ onClose }) {
                     setSuccess('');
                     setCaptchaInput('');
                   }}
-                  style={{ background: 'none', border: 'none', color: 'var(--teal)', cursor: 'pointer', fontWeight: 600 }}
+                  style={{ background: 'none', border: 'none', color: 'var(--orange)', cursor: 'pointer', fontWeight: 700 }}
                 >
                   Create an account
                 </button>
@@ -277,7 +316,7 @@ export default function AuthModal({ onClose }) {
                   setSuccess('');
                   setCaptchaInput('');
                 }}
-                style={{ background: 'none', border: 'none', color: 'var(--teal)', cursor: 'pointer', fontWeight: 600 }}
+                style={{ background: 'none', border: 'none', color: 'var(--orange)', cursor: 'pointer', fontWeight: 700 }}
               >
                 Sign In
               </button>

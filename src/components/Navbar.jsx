@@ -1,14 +1,27 @@
 import React, { useState } from 'react';
 import { NavLink, Link } from 'react-router-dom';
-import { Compass, Menu, X, Globe, Sun, Moon, User, LogOut } from 'lucide-react';
+import { Globe, Sun, Moon, User, LogOut, WifiOff, Download } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import AuthModal from './AuthModal';
 
 export default function Navbar() {
-  const { lang, t, toggleLanguage, theme, toggleTheme, savedIds, user, logoutUser } = useApp();
-  const [mobileOpen, setMobileOpen] = useState(false);
+  const {
+    lang,
+    t,
+    toggleLanguage,
+    theme,
+    toggleTheme,
+    isOnline,
+    savedIds,
+    savedPlans,
+    user,
+    logoutUser,
+    installPrompt,
+    promptInstallApp,
+  } = useApp();
   const [authOpen, setAuthOpen] = useState(false);
 
+  const totalSaved = savedIds.length + savedPlans.length;
   const links = [
     { to: '/', label: t.nav.home },
     { to: '/explore', label: t.nav.explore },
@@ -16,19 +29,22 @@ export default function Navbar() {
     { to: '/compare', label: t.nav.compare },
     { to: '/budget-trips', label: t.nav.budget },
     { to: '/planner', label: t.nav.planner },
-    { to: '/saved', label: `${t.nav.saved} (${savedIds.length})` },
+    { to: '/saved', label: `${t.nav.saved} (${totalSaved})` },
   ];
 
   return (
     <header className="navbar">
       <div className="container navbar-inner">
-        <Link to="/" className="brand" onClick={() => setMobileOpen(false)}>
+        <Link to="/" className="brand">
           <img
-            src="/logo.jpg"
+            src="./icon-192.png"
             alt="JJ Trip Under Budget"
-            style={{ height: 38, width: 'auto', borderRadius: 6, objectFit: 'contain' }}
+            className="brand-mark"
           />
-          <span>{t.brand}</span>
+          <div className="brand-text-wrap">
+            <span className="brand-title">{t.brand}</span>
+            <span className="brand-sub">Explore More • Spend Less</span>
+          </div>
         </Link>
 
         <nav className="nav-links" aria-label="Main navigation">
@@ -45,14 +61,33 @@ export default function Navbar() {
         </nav>
 
         <div className="nav-actions">
+          {!isOnline && (
+            <span className="offline-pill" title="Working offline with cached data">
+              <WifiOff size={13} />
+              <span className="hide-xs">Offline</span>
+            </span>
+          )}
+
+          {installPrompt && (
+            <button
+              type="button"
+              className="icon-pill-btn hide-xs"
+              onClick={promptInstallApp}
+              title="Install App"
+            >
+              <Download size={14} />
+              <span>Install</span>
+            </button>
+          )}
+
           <button
             type="button"
-            className="lang-toggle"
+            className="icon-pill-btn icon-only"
             onClick={toggleTheme}
             aria-label="Toggle dark mode"
             title={theme === 'light' ? 'Dark Mode' : 'Light Mode'}
           >
-            {theme === 'light' ? <Moon size={15} /> : <Sun size={15} />}
+            {theme === 'light' ? <Moon size={16} /> : <Sun size={16} />}
           </button>
 
           <button
@@ -61,56 +96,34 @@ export default function Navbar() {
             onClick={toggleLanguage}
             aria-label="Switch language"
           >
-            <Globe size={15} />
-            <span>{lang === 'en' ? 'தமிழ்' : 'English'}</span>
+            <Globe size={14} />
+            <span>{lang === 'en' ? 'தமிழ்' : 'EN'}</span>
           </button>
 
           {user ? (
             <button
               type="button"
-              className="lang-toggle"
+              className="lang-toggle hide-xs"
               onClick={logoutUser}
               title={`Signed in as ${user.name} (Click to sign out)`}
             >
-              <LogOut size={15} />
+              <LogOut size={14} />
               <span>{user.name.split(' ')[0]}</span>
             </button>
           ) : (
             <button
               type="button"
-              className="lang-toggle"
+              className="lang-toggle hide-xs"
               onClick={() => setAuthOpen(true)}
               aria-label="Sign in"
             >
-              <User size={15} />
+              <User size={14} />
               <span>Sign In</span>
             </button>
           )}
-
-          <button
-            type="button"
-            className="mobile-menu-btn"
-            onClick={() => setMobileOpen((prev) => !prev)}
-            aria-label="Toggle menu"
-          >
-            {mobileOpen ? <X size={22} /> : <Menu size={22} />}
-          </button>
         </div>
       </div>
 
-      <div className={`mobile-drawer ${mobileOpen ? 'open' : ''}`}>
-        {links.map((link) => (
-          <NavLink
-            key={link.to}
-            to={link.to}
-            end={link.to === '/'}
-            className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}
-            onClick={() => setMobileOpen(false)}
-          >
-            {link.label}
-          </NavLink>
-        ))}
-      </div>
       {authOpen && <AuthModal onClose={() => setAuthOpen(false)} />}
     </header>
   );
