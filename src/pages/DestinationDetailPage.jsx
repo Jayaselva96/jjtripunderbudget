@@ -18,6 +18,7 @@ export default function DestinationDetailPage() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { t, savedIds, handleToggleSave } = useApp();
+  const dd = t.destinationDetail;
 
   const destination = destinations.find((d) => d.id === id);
 
@@ -26,8 +27,8 @@ export default function DestinationDetailPage() {
       <section className="section">
         <div className="container">
           <div className="empty-state">
-            <h3>Destination not found</h3>
-            <p>We couldn’t find that destination. Browse all places across India instead.</p>
+            <h3>{dd.notFoundTitle}</h3>
+            <p>{dd.notFoundDesc}</p>
             <Link to="/places" className="btn btn-primary">
               {t.nav.places}
             </Link>
@@ -66,14 +67,14 @@ export default function DestinationDetailPage() {
               fontSize: '0.9rem',
             }}
           >
-            <ArrowLeft size={16} /> Back to {t.nav.places}
+            <ArrowLeft size={16} /> {dd.backTo} {t.nav.places}
           </Link>
           <div style={{ display: 'flex', gap: 10, marginBottom: 12, flexWrap: 'wrap' }}>
             <span className="badge badge-orange">
               {t.categories[destination.category] || destination.category}
             </span>
             <span className="badge" style={{ background: 'rgba(255,255,255,0.16)', color: '#fff' }}>
-              <MapPin size={13} /> {destination.state}
+              <MapPin size={13} /> {t.regions?.[destination.state] || destination.state}
             </span>
           </div>
           <h1 className="hero-title" style={{ marginBottom: 12 }}>
@@ -130,7 +131,7 @@ export default function DestinationDetailPage() {
             </div>
             <div className="card" style={{ padding: 22 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: 'var(--orange)', fontWeight: 600 }}>
-                Estimated Daily Budget
+                {dd.estimatedDailyBudget}
               </div>
               <p style={{ marginTop: 8, fontWeight: 700, fontSize: '1.2rem', color: 'var(--navy)' }}>
                 ₹{destination.dailyBudget.toLocaleString('en-IN')}{' '}
@@ -147,7 +148,7 @@ export default function DestinationDetailPage() {
             }}
           >
             <div className="card" style={{ padding: 26 }}>
-              <h3 style={{ marginBottom: 14 }}>Top Tourist Attractions</h3>
+              <h3 style={{ marginBottom: 14 }}>{dd.topAttractions}</h3>
               <ul style={{ paddingLeft: 20, display: 'grid', gap: 8, color: 'var(--text-muted)' }}>
                 {destination.attractions.map((item) => (
                   <li key={item}>{item}</li>
@@ -156,7 +157,7 @@ export default function DestinationDetailPage() {
             </div>
 
             <div className="card" style={{ padding: 26 }}>
-              <h3 style={{ marginBottom: 14 }}>Things to Do</h3>
+              <h3 style={{ marginBottom: 14 }}>{dd.thingsToDo}</h3>
               <ul style={{ paddingLeft: 20, display: 'grid', gap: 8, color: 'var(--text-muted)' }}>
                 {destination.thingsToDo.map((item) => (
                   <li key={item}>{item}</li>
@@ -165,7 +166,7 @@ export default function DestinationDetailPage() {
             </div>
 
             <div className="card" style={{ padding: 26 }}>
-              <h3 style={{ marginBottom: 14 }}>Suggested Itinerary</h3>
+              <h3 style={{ marginBottom: 14 }}>{dd.suggestedItinerary}</h3>
               <ul style={{ paddingLeft: 20, display: 'grid', gap: 8, color: 'var(--text-muted)' }}>
                 {destination.itinerary.map((day) => (
                   <li key={day}>{day}</li>
@@ -174,13 +175,13 @@ export default function DestinationDetailPage() {
             </div>
 
             <div className="card" style={{ padding: 26 }}>
-              <h3 style={{ marginBottom: 14 }}>Estimated Stay, Food & Local Transport</h3>
+              <h3 style={{ marginBottom: 14 }}>{dd.estimatedCosts}</h3>
               <div style={{ display: 'grid', gap: 10, fontSize: '0.94rem', color: 'var(--text-muted)' }}>
-                <p><strong>Stay:</strong> {destination.stayCost}</p>
-                <p><strong>Food:</strong> {destination.foodCost}</p>
+                <p><strong>{dd.stay}:</strong> {destination.stayCost}</p>
+                <p><strong>{dd.food}:</strong> {destination.foodCost}</p>
                 <p>
                   <Bus size={15} style={{ display: 'inline', marginRight: 6 }} />
-                  <strong>Local Transport:</strong> {destination.localTransport}
+                  <strong>{dd.localTransport}:</strong> {destination.localTransport}
                 </p>
               </div>
             </div>
@@ -191,7 +192,7 @@ export default function DestinationDetailPage() {
               </h3>
               <p style={{ color: 'var(--text-muted)', marginBottom: 10 }}>{destination.localFood}</p>
               <p style={{ fontSize: '0.88rem', color: 'var(--text-muted)', marginBottom: 12 }}>
-                <strong>Budget Food Cost:</strong> {destination.foodCost}
+                <strong>{dd.budgetFoodCost}:</strong> {destination.foodCost}
               </p>
               <a
                 href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
@@ -201,7 +202,7 @@ export default function DestinationDetailPage() {
                 rel="noopener noreferrer"
                 className="btn btn-outline btn-sm"
               >
-                Find Budget Eats on Maps
+                {dd.findFoodMaps}
               </a>
             </div>
 

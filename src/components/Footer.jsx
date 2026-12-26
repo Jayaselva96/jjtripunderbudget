@@ -56,10 +56,10 @@ export default function Footer() {
           <div>
             <h4>{f.regions}</h4>
             <ul className="footer-links">
-              <li><Link to="/explore?state=Tamil%20Nadu">Tamil Nadu</Link></li>
-              <li><Link to="/explore?state=Kerala">Kerala</Link></li>
-              <li><Link to="/explore?state=Karnataka">Karnataka</Link></li>
-              <li><Link to="/explore?state=Himachal%20Pradesh">Himachal Pradesh</Link></li>
+              <li><Link to="/explore?state=Tamil%20Nadu">{t.regions?.['Tamil Nadu'] || 'Tamil Nadu'}</Link></li>
+              <li><Link to="/explore?state=Kerala">{t.regions?.Kerala || 'Kerala'}</Link></li>
+              <li><Link to="/explore?state=Karnataka">{t.regions?.Karnataka || 'Karnataka'}</Link></li>
+              <li><Link to="/explore?state=Himachal%20Pradesh">{t.regions?.['Himachal Pradesh'] || 'Himachal Pradesh'}</Link></li>
             </ul>
           </div>
         </div>
