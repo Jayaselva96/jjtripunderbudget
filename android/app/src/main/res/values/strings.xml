@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">JJ Trip Under Budget</string>
-    <string name="title_activity_main">JJ Trip Under Budget</string>
+    <string name="app_name">JYSTUB</string>
+    <string name="title_activity_main">JYSTUB</string>
     <string name="package_name">com.jjtripunderbudget.app</string>
     <string name="custom_url_scheme">com.jjtripunderbudget.app</string>
 </resources>

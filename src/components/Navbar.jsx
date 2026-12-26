@@ -38,7 +38,7 @@ export default function Navbar() {
         <Link to="/" className="brand">
           <img
             src="./icon-192.png"
-            alt="JJ Trip Under Budget"
+            alt="JYSTUB"
             className="brand-mark"
           />
           <div className="brand-text-wrap">
