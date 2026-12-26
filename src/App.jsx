@@ -1,10 +1,11 @@
 import React, { useEffect } from 'react';
 import { HashRouter, Routes, Route, Navigate, useLocation, useNavigate } from 'react-router-dom';
-import { AppProvider } from './context/AppContext';
+import { AppProvider, useApp } from './context/AppContext';
 import Navbar from './components/Navbar';
 import BottomNav from './components/BottomNav';
 import Footer from './components/Footer';
 import SplashScreen from './components/SplashScreen';
+import AuthGatePage from './pages/AuthGatePage';
 import HomePage from './pages/HomePage';
 import ExploreIndiaPage from './pages/ExploreIndiaPage';
 import PlacesToVisitPage from './pages/PlacesToVisitPage';
@@ -59,42 +60,57 @@ function AppLifecycle() {
   return null;
 }
 
+function AppContent() {
+  const { user } = useApp();
+  const { pathname } = useLocation();
+  const isAdminRoute = pathname.startsWith('/admin');
+
+  // Require users to create an account or sign in before exploring
+  if (!user && !isAdminRoute) {
+    return <AuthGatePage />;
+  }
+
+  return (
+    <div className="app-shell">
+      <Navbar />
+      <main className="app-main">
+        <Routes>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/explore" element={<ExploreIndiaPage />} />
+          <Route path="/places" element={<PlacesToVisitPage />} />
+          <Route path="/destination/:id" element={<DestinationDetailPage />} />
+          <Route path="/compare" element={<CompareTravelPage />} />
+          <Route path="/budget-trips" element={<BudgetTripsPage />} />
+          <Route path="/planner" element={<TripPlannerPage />} />
+          <Route path="/bike-rentals" element={<BikeRentalsPage />} />
+          <Route path="/leh-ladakh" element={<LehLadakhPage />} />
+          <Route path="/saved" element={<SavedTripsPage />} />
+          <Route path="/admin/login" element={<AdminLoginPage />} />
+          <Route
+            path="/admin"
+            element={
+              <ProtectedAdminRoute>
+                <AdminDashboardPage />
+              </ProtectedAdminRoute>
+            }
+          />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </main>
+      <Footer />
+      <BottomNav />
+      <TripChatbot />
+    </div>
+  );
+}
+
 export default function App() {
   return (
     <AppProvider>
       <HashRouter>
         <AppLifecycle />
         <SplashScreen />
-        <div className="app-shell">
-          <Navbar />
-          <main className="app-main">
-            <Routes>
-              <Route path="/" element={<HomePage />} />
-              <Route path="/explore" element={<ExploreIndiaPage />} />
-              <Route path="/places" element={<PlacesToVisitPage />} />
-              <Route path="/destination/:id" element={<DestinationDetailPage />} />
-              <Route path="/compare" element={<CompareTravelPage />} />
-              <Route path="/budget-trips" element={<BudgetTripsPage />} />
-              <Route path="/planner" element={<TripPlannerPage />} />
-              <Route path="/bike-rentals" element={<BikeRentalsPage />} />
-              <Route path="/leh-ladakh" element={<LehLadakhPage />} />
-              <Route path="/saved" element={<SavedTripsPage />} />
-              <Route path="/admin/login" element={<AdminLoginPage />} />
-              <Route
-                path="/admin"
-                element={
-                  <ProtectedAdminRoute>
-                    <AdminDashboardPage />
-                  </ProtectedAdminRoute>
-                }
-              />
-              <Route path="*" element={<Navigate to="/" replace />} />
-            </Routes>
-          </main>
-          <Footer />
-          <BottomNav />
-          <TripChatbot />
-        </div>
+        <AppContent />
       </HashRouter>
     </AppProvider>
   );
