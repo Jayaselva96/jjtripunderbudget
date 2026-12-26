@@ -190,6 +190,22 @@ export default function BottomNav() {
                 Install JJ Trip App
               </button>
             )}
+            <div style={{ display: 'flex', justifyContent: 'center', gap: 16, marginTop: 14, fontSize: '0.8rem', color: 'var(--text-muted)' }}>
+              <button
+                type="button"
+                onClick={() => goTo('/privacy')}
+                style={{ background: 'none', border: 'none', color: 'var(--text-muted)', textDecoration: 'underline', cursor: 'pointer' }}
+              >
+                Privacy Policy
+              </button>
+              <button
+                type="button"
+                onClick={() => goTo('/delete-account')}
+                style={{ background: 'none', border: 'none', color: 'var(--danger)', textDecoration: 'underline', cursor: 'pointer' }}
+              >
+                Delete Account
+              </button>
+            </div>
           </div>
         </div>
       )}

@@ -2,7 +2,8 @@ import express from 'express';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import User from '../models/User.js';
-import { JWT_SECRET } from '../middleware/auth.js';
+import SavedTrip from '../models/SavedTrip.js';
+import { JWT_SECRET, requireAuth } from '../middleware/auth.js';
 
 const router = express.Router();
 
@@ -73,6 +74,19 @@ router.post('/forgot-password', async (req, res) => {
     res.json({ message: 'Password updated successfully. You can now sign in.' });
   } catch {
     res.status(500).json({ error: 'Could not reset password. Please try again.' });
+  }
+});
+
+// DELETE authenticated user's own account and saved trips (Google Play Data Deletion compliance)
+router.delete('/account', requireAuth, async (req, res) => {
+  try {
+    const userId = req.user.userId;
+    await SavedTrip.deleteMany({ userId });
+    const deleted = await User.findByIdAndDelete(userId);
+    if (!deleted) return res.status(404).json({ error: 'Account not found.' });
+    res.json({ message: 'Account and saved trips permanently deleted.' });
+  } catch {
+    res.status(500).json({ error: 'Failed to delete account. Please try again.' });
   }
 });
 

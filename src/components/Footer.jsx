@@ -65,7 +65,11 @@ export default function Footer() {
 
         <div className="footer-bottom">
           <span>© {new Date().getFullYear()} TripUnderBudget. All rights reserved.</span>
-          <span>Made for Indian Budget Travellers</span>
+          <span style={{ display: 'flex', gap: 14, flexWrap: 'wrap' }}>
+            <Link to="/privacy" style={{ textDecoration: 'underline' }}>Privacy Policy</Link>
+            <Link to="/delete-account" style={{ textDecoration: 'underline' }}>Delete Account</Link>
+            <span>Made for Indian Budget Travellers</span>
+          </span>
         </div>
       </div>
     </footer>

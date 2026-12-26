@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import { HashRouter, Routes, Route, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { AppProvider, useApp } from './context/AppContext';
+import ErrorBoundary from './components/ErrorBoundary';
 import Navbar from './components/Navbar';
 import BottomNav from './components/BottomNav';
 import Footer from './components/Footer';
@@ -14,6 +15,8 @@ import CompareTravelPage from './pages/CompareTravelPage';
 import BudgetTripsPage from './pages/BudgetTripsPage';
 import TripPlannerPage from './pages/TripPlannerPage';
 import SavedTripsPage from './pages/SavedTripsPage';
+import PrivacyPage from './pages/PrivacyPage';
+import DeleteAccountPage from './pages/DeleteAccountPage';
 import AdminLoginPage from './pages/AdminLoginPage';
 import AdminDashboardPage from './pages/AdminDashboardPage';
 import BikeRentalsPage from './pages/BikeRentalsPage';
@@ -64,9 +67,11 @@ function AppContent() {
   const { user } = useApp();
   const { pathname } = useLocation();
   const isAdminRoute = pathname.startsWith('/admin');
+  const isPublicLegalRoute = pathname === '/privacy' || pathname === '/delete-account';
 
   // Require users to create an account or sign in before exploring
-  if (!user && !isAdminRoute) {
+  // (Legal Privacy Policy & Account Deletion remain accessible anytime for Play Store compliance)
+  if (!user && !isAdminRoute && !isPublicLegalRoute) {
     return <AuthGatePage />;
   }
 
@@ -85,6 +90,8 @@ function AppContent() {
           <Route path="/bike-rentals" element={<BikeRentalsPage />} />
           <Route path="/leh-ladakh" element={<LehLadakhPage />} />
           <Route path="/saved" element={<SavedTripsPage />} />
+          <Route path="/privacy" element={<PrivacyPage />} />
+          <Route path="/delete-account" element={<DeleteAccountPage />} />
           <Route path="/admin/login" element={<AdminLoginPage />} />
           <Route
             path="/admin"
@@ -106,12 +113,14 @@ function AppContent() {
 
 export default function App() {
   return (
-    <AppProvider>
-      <HashRouter>
-        <AppLifecycle />
-        <SplashScreen />
-        <AppContent />
-      </HashRouter>
-    </AppProvider>
+    <ErrorBoundary>
+      <AppProvider>
+        <HashRouter>
+          <AppLifecycle />
+          <SplashScreen />
+          <AppContent />
+        </HashRouter>
+      </AppProvider>
+    </ErrorBoundary>
   );
 }

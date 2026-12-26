@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
   Mail,
   Lock,
@@ -345,6 +346,13 @@ export default function AuthGatePage() {
           <span><Calculator size={14} /> {isTa ? 'பட்ஜெட் கணிப்பான்' : 'Budget Planner'}</span>
           <span><Sparkles size={14} /> {isTa ? 'AI பயண வழிகாட்டி' : 'AI Guide'}</span>
         </div>
+
+        <Link
+          to="/privacy"
+          style={{ fontSize: '0.78rem', color: 'rgba(255,255,255,0.72)', textDecoration: 'underline' }}
+        >
+          {isTa ? 'தனியுரிமைக் கொள்கை' : 'Privacy Policy'}
+        </Link>
       </div>
     </div>
   );

@@ -10,11 +10,13 @@ export async function configureNativeShell(theme = 'light') {
   if (!isNativePlatform()) return;
   try {
     const { StatusBar, Style } = await import('@capacitor/status-bar');
-    await StatusBar.setOverlaysWebView({ overlay: false });
+    // Edge-to-edge friendly on Android 15/16 (MainActivity applies WindowInsets cleanly)
+    await StatusBar.setOverlaysWebView({ overlay: true });
+    await StatusBar.setStyle({ style: Style.Dark });
+    // Legacy Android <= 14 fallback (safely ignored on API 35+)
     await StatusBar.setBackgroundColor({
       color: theme === 'dark' ? '#0B1220' : '#0D223D',
-    });
-    await StatusBar.setStyle({ style: Style.Dark });
+    }).catch(() => {});
   } catch {
     // Plugin unavailable
   }
@@ -54,7 +56,6 @@ export async function shareContent({ title, text, url }) {
       await Share.share({ title, text, url });
       return 'shared';
     } catch {
-      // User dismissed or plugin unavailable
       return 'cancelled';
     }
   }

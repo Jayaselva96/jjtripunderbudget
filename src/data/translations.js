@@ -67,9 +67,9 @@ export const translations = {
       planTrip: 'Plan This Trip',
       viewDetails: 'View Details',
       viewTrip: 'View Trip',
-      sampleEstimate: 'LIVE TICKET ESTIMATE',
+      sampleEstimate: 'SAMPLE ESTIMATE',
       estimateDisclaimer:
-        'Estimated live ticket, stay, and local travel prices based on current standard fares.',
+        'Offline sample estimates for planning only — verify live fares and availability on official booking sites (IRCTC, RedBus, TNSTC, Google Flights).',
       noResults: 'No matching results found',
       tryAdjusting: 'Try adjusting your search or filter criteria.',
       clearFilters: 'Clear Filters',
