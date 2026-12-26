@@ -4,10 +4,10 @@ import { requireAdmin } from '../middleware/auth.js';
 
 const router = express.Router();
 
-// GET all destinations (optional ?state=...&category=...&popular=true)
+// GET all published destinations (optional ?state=...&category=...&popular=true&page=&limit=)
 router.get('/', async (req, res) => {
   try {
-    const filter = {};
+    const filter = { published: { $ne: false } };
     if (req.query.state) filter.state = req.query.state;
     if (req.query.category && req.query.category !== 'All') {
       filter.category = req.query.category;
@@ -15,7 +15,14 @@ router.get('/', async (req, res) => {
     if (req.query.popular === 'true') filter.popular = true;
     if (req.query.hiddenGem === 'true') filter.hiddenGem = true;
 
-    const items = await Destination.find(filter).sort({ name: 1 });
+    const query = Destination.find(filter).sort({ name: 1 });
+    if (req.query.limit) {
+      const limit = Math.min(200, Math.max(1, Number(req.query.limit) || 50));
+      const page = Math.max(1, Number(req.query.page) || 1);
+      query.skip((page - 1) * limit).limit(limit);
+    }
+
+    const items = await query;
     res.json(items);
   } catch (err) {
     res.status(500).json({ error: err.message });

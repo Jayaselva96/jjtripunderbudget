@@ -6,6 +6,7 @@ import Navbar from './components/Navbar';
 import BottomNav from './components/BottomNav';
 import Footer from './components/Footer';
 import SplashScreen from './components/SplashScreen';
+import UpdateNotice from './components/UpdateNotice';
 import AuthGatePage from './pages/AuthGatePage';
 import HomePage from './pages/HomePage';
 import ExploreIndiaPage from './pages/ExploreIndiaPage';
@@ -118,6 +119,7 @@ export default function App() {
         <HashRouter>
           <AppLifecycle />
           <SplashScreen />
+          <UpdateNotice />
           <AppContent />
         </HashRouter>
       </AppProvider>

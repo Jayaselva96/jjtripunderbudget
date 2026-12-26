@@ -18,8 +18,13 @@ export default function Navbar() {
     logoutUser,
     installPrompt,
     promptInstallApp,
+    appConfig,
   } = useApp();
   const [authOpen, setAuthOpen] = useState(false);
+
+  const logoSrc = appConfig?.logoUrl || './icon-192.png';
+  const brandTitle = appConfig?.appName || t.brand;
+  const brandTagline = appConfig?.tagline || 'Explore More • Spend Less';
 
   const totalSaved = savedIds.length + savedPlans.length;
   const links = [
@@ -34,16 +39,34 @@ export default function Navbar() {
 
   return (
     <header className="navbar">
+      {appConfig?.announcementActive && appConfig?.announcement && (
+        <div
+          style={{
+            background: 'var(--brand-navy)',
+            color: '#FFFFFF',
+            textAlign: 'center',
+            padding: '6px 14px',
+            fontSize: '0.78rem',
+            fontWeight: 600,
+          }}
+        >
+          {appConfig.announcement}
+        </div>
+      )}
       <div className="container navbar-inner">
         <Link to="/" className="brand">
           <img
-            src="./icon-192.png"
-            alt="JYSTUB"
+            src={logoSrc}
+            alt={brandTitle}
             className="brand-mark"
+            onError={(e) => {
+              e.currentTarget.onerror = null;
+              e.currentTarget.src = './icon-192.png';
+            }}
           />
           <div className="brand-text-wrap">
-            <span className="brand-title">{t.brand}</span>
-            <span className="brand-sub">Explore More • Spend Less</span>
+            <span className="brand-title">{brandTitle}</span>
+            <span className="brand-sub">{brandTagline}</span>
           </div>
         </Link>
 

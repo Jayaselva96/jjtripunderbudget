@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
 import { translations } from '../data/translations';
 import {
   getLanguage,
@@ -17,11 +17,19 @@ import {
   deleteLocalAccountData,
 } from '../utils/storage';
 import { api, hasConfiguredBackend } from '../utils/api';
+import {
+  loadCachedContent,
+  saveCachedContent,
+  compareSemver,
+  CURRENT_APP_VERSION,
+} from '../utils/contentSync';
 import { configureNativeShell, triggerHaptic } from '../utils/native';
 
 const AppContext = createContext();
 
 export function AppProvider({ children }) {
+  const initialCache = useRef(loadCachedContent()).current;
+
   const [lang, setLang] = useState(getLanguage);
   const [theme, setTheme] = useState(() => localStorage.getItem('tub_theme') || 'light');
   const [user, setUser] = useState(() => {
@@ -39,12 +47,88 @@ export function AppProvider({ children }) {
   const [toasts, setToasts] = useState([]);
   const [installPrompt, setInstallPrompt] = useState(null);
 
+  // Dynamic CMS & Branding State (auto-synced with offline cache)
+  const [destinations, setDestinations] = useState(initialCache.destinations);
+  const [banners, setBanners] = useState(initialCache.banners);
+  const [routes, setRoutes] = useState(initialCache.routes);
+  const [appConfig, setAppConfig] = useState(initialCache.appConfig);
+  const [contentVersion, setContentVersion] = useState(initialCache.contentVersion);
+  const [lastSyncedAt, setLastSyncedAt] = useState(initialCache.lastSyncedAt);
+  const [isSyncing, setIsSyncing] = useState(false);
+
   const showToast = useCallback((message, icon = 'info') => {
     const id = Date.now() + Math.random();
     setToasts((prev) => [...prev.slice(-2), { id, message, icon }]);
     setTimeout(() => {
       setToasts((prev) => prev.filter((item) => item.id !== id));
     }, 2600);
+  }, []);
+
+  const syncContent = useCallback(
+    async (force = false) => {
+      if (!hasConfiguredBackend || !navigator.onLine) return;
+      setIsSyncing(true);
+      try {
+        const verRes = await api.getContentVersion();
+        const remoteVersion = Number(verRes?.contentVersion || 0);
+        if (!force && remoteVersion > 0 && remoteVersion === contentVersion) {
+          setLastSyncedAt(new Date().toISOString());
+          setIsSyncing(false);
+          return;
+        }
+
+        const [remoteDest, remoteBanners, remoteRoutes, remoteCfg, remoteAppVer] = await Promise.all([
+          api.getDestinations().catch(() => null),
+          api.getBanners().catch(() => null),
+          api.getRoutes().catch(() => null),
+          api.getAppConfig().catch(() => null),
+          api.getAppVersion().catch(() => null),
+        ]);
+
+        const nextDest = Array.isArray(remoteDest) && remoteDest.length > 0 ? remoteDest : destinations;
+        const nextBanners = Array.isArray(remoteBanners) ? remoteBanners : banners;
+        const nextRoutes = Array.isArray(remoteRoutes) && remoteRoutes.length > 0 ? remoteRoutes : routes;
+        const nextConfig = {
+          ...appConfig,
+          ...(remoteCfg || {}),
+          ...(remoteAppVer || {}),
+        };
+        const syncedAt = new Date().toISOString();
+
+        setDestinations(nextDest);
+        setBanners(nextBanners);
+        setRoutes(nextRoutes);
+        setAppConfig(nextConfig);
+        setContentVersion(remoteVersion || nextConfig.contentVersion || 1);
+        setLastSyncedAt(syncedAt);
+        setSyncError('');
+
+        saveCachedContent({
+          destinations: nextDest,
+          banners: nextBanners,
+          routes: nextRoutes,
+          appConfig: nextConfig,
+          contentVersion: remoteVersion || nextConfig.contentVersion || 1,
+          lastSyncedAt: syncedAt,
+        });
+      } catch {
+        setSyncError('Offline or server unreachable — showing cached data.');
+      } finally {
+        setIsSyncing(false);
+      }
+    },
+    [contentVersion, destinations, banners, routes, appConfig]
+  );
+
+  // Sync automatically on launch & every 5 minutes when visible
+  useEffect(() => {
+    if (!hasConfiguredBackend) return undefined;
+    syncContent(false);
+    const interval = setInterval(() => {
+      if (document.visibilityState === 'visible') syncContent(false);
+    }, 5 * 60 * 1000);
+    return () => clearInterval(interval);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
@@ -57,7 +141,6 @@ export function AppProvider({ children }) {
     }
   }, [theme]);
 
-  // Reload per-user local data whenever active user changes
   useEffect(() => {
     setSavedIds(getSavedDestinations(user?.email));
     setSavedPlans(getSavedPlans(user?.email));
@@ -67,7 +150,8 @@ export function AppProvider({ children }) {
   useEffect(() => {
     const handleOnline = () => {
       setIsOnline(true);
-      showToast('Back online', 'success');
+      showToast('Back online — checking for updates', 'success');
+      if (hasConfiguredBackend) syncContent(false);
     };
     const handleOffline = () => {
       setIsOnline(false);
@@ -79,7 +163,7 @@ export function AppProvider({ children }) {
       window.removeEventListener('online', handleOnline);
       window.removeEventListener('offline', handleOffline);
     };
-  }, [showToast]);
+  }, [showToast, syncContent]);
 
   useEffect(() => {
     const onBeforeInstall = (e) => {
@@ -88,7 +172,7 @@ export function AppProvider({ children }) {
     };
     const onAppInstalled = () => {
       setInstallPrompt(null);
-      showToast('JJ Trip app installed!', 'success');
+      showToast('JYSTUB app installed!', 'success');
     };
     window.addEventListener('beforeinstallprompt', onBeforeInstall);
     window.addEventListener('appinstalled', onAppInstalled);
@@ -109,7 +193,6 @@ export function AppProvider({ children }) {
     return false;
   };
 
-  // Fetch cloud saved trips when backend API is configured and user has a cloud session
   useEffect(() => {
     if (!hasConfiguredBackend || !user || user.local) return;
     api
@@ -145,7 +228,6 @@ export function AppProvider({ children }) {
     if (!match || !(await verifyLocalPassword(match.password, password))) {
       throw new Error('Account not found on this device or password does not match.');
     }
-    // Upgrade legacy plaintext entry to SHA-256 hash silently
     if (!String(match.password).startsWith('sha256:')) {
       const upgraded = await hashPassword(password);
       saveLocalUsers(users.map((u) => (u.email === normalizedEmail ? { ...u, password: upgraded } : u)));
@@ -318,6 +400,11 @@ export function AppProvider({ children }) {
   };
 
   const isCloudSynced = Boolean(hasConfiguredBackend && user && !user.local);
+  const updateAvailable = compareSemver(CURRENT_APP_VERSION, appConfig?.latestVersion) < 0;
+  const updateMandatory =
+    Boolean(appConfig?.updateMandatory && updateAvailable) ||
+    compareSemver(CURRENT_APP_VERSION, appConfig?.minSupportedVersion) < 0;
+
   const t = translations[lang] || translations.en;
 
   return (
@@ -347,6 +434,19 @@ export function AppProvider({ children }) {
         installPrompt,
         promptInstallApp,
         hasConfiguredBackend,
+        // Dynamic CMS & Versioning
+        destinations,
+        banners,
+        routes,
+        appConfig,
+        contentVersion,
+        lastSyncedAt,
+        isSyncing,
+        syncContent,
+        updateAvailable,
+        updateMandatory,
+        appVersionInfo: appConfig,
+        currentAppVersion: CURRENT_APP_VERSION,
       }}
     >
       {children}
