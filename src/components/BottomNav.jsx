@@ -17,6 +17,7 @@ import {
   Sun,
   Globe,
   Download,
+  Settings,
   X,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
@@ -41,9 +42,10 @@ export default function BottomNav() {
   const [authOpen, setAuthOpen] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
+  const bn = t.bottomNav;
 
   const totalSaved = savedIds.length + savedPlans.length;
-  const morePaths = ['/compare', '/bike-rentals', '/leh-ladakh', '/budget-trips', '/places', '/admin'];
+  const morePaths = ['/compare', '/bike-rentals', '/leh-ladakh', '/budget-trips', '/places', '/settings', '/admin'];
   const isMoreActive = morePaths.some((p) => location.pathname.startsWith(p));
 
   const goTo = (path) => {
@@ -62,7 +64,7 @@ export default function BottomNav() {
           onClick={() => triggerHaptic('light')}
         >
           <Home size={20} strokeWidth={2.1} />
-          <span>Home</span>
+          <span>{bn.home}</span>
         </NavLink>
 
         <NavLink
@@ -71,7 +73,7 @@ export default function BottomNav() {
           onClick={() => triggerHaptic('light')}
         >
           <Compass size={20} strokeWidth={2.1} />
-          <span>Explore</span>
+          <span>{bn.explore}</span>
         </NavLink>
 
         <NavLink
@@ -80,7 +82,7 @@ export default function BottomNav() {
           onClick={() => triggerHaptic('light')}
         >
           <Calculator size={20} strokeWidth={2.1} />
-          <span>Planner</span>
+          <span>{bn.planner}</span>
         </NavLink>
 
         <NavLink
@@ -90,7 +92,7 @@ export default function BottomNav() {
         >
           <Heart size={20} strokeWidth={2.1} />
           {totalSaved > 0 && <span className="bottom-nav-badge">{totalSaved > 9 ? '9+' : totalSaved}</span>}
-          <span>Saved</span>
+          <span>{bn.saved}</span>
         </NavLink>
 
         <button
@@ -102,7 +104,7 @@ export default function BottomNav() {
           }}
         >
           <Grid size={20} strokeWidth={2.1} />
-          <span>More</span>
+          <span>{bn.more}</span>
         </button>
       </nav>
 
@@ -112,9 +114,9 @@ export default function BottomNav() {
             <div className="sheet-handle" />
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
               <div>
-                <h3 style={{ fontSize: '1.15rem' }}>More Features</h3>
+                <h3 style={{ fontSize: '1.15rem' }}>{bn.moreFeatures}</h3>
                 <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-                  Tools, guides & app preferences
+                  {bn.moreSub}
                 </p>
               </div>
               <button
@@ -142,15 +144,20 @@ export default function BottomNav() {
               </button>
               <button type="button" className="sheet-tile" onClick={() => goTo('/bike-rentals')}>
                 <span className="sheet-tile-icon"><Bike size={18} /></span>
-                <span>Bike Rentals</span>
+                <span>{bn.bikeRentals}</span>
               </button>
               <button type="button" className="sheet-tile" onClick={() => goTo('/leh-ladakh')}>
                 <span className="sheet-tile-icon"><Mountain size={18} /></span>
-                <span>Leh-Ladakh</span>
+                <span>{bn.lehLadakh}</span>
+              </button>
+              <button type="button" className="sheet-tile" onClick={() => goTo('/settings')}>
+                <span className="sheet-tile-icon"><Settings size={18} /></span>
+                <span>{bn.settings}</span>
               </button>
               <button
                 type="button"
                 className="sheet-tile"
+                style={{ gridColumn: '1 / -1' }}
                 onClick={() => {
                   setMoreOpen(false);
                   if (user) {
@@ -161,14 +168,14 @@ export default function BottomNav() {
                 }}
               >
                 <span className="sheet-tile-icon">{user ? <LogOut size={18} /> : <User size={18} />}</span>
-                <span>{user ? `Sign Out (${user.name.split(' ')[0]})` : 'Sign In'}</span>
+                <span>{user ? `${t.nav.signOut} (${user.name.split(' ')[0]})` : t.nav.signIn}</span>
               </button>
             </div>
 
             <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
               <button type="button" className="btn btn-outline btn-sm" style={{ flex: 1 }} onClick={toggleTheme}>
                 {theme === 'light' ? <Moon size={15} /> : <Sun size={15} />}
-                {theme === 'light' ? 'Dark Mode' : 'Light Mode'}
+                {theme === 'light' ? bn.darkMode : bn.lightMode}
               </button>
               <button type="button" className="btn btn-outline btn-sm" style={{ flex: 1 }} onClick={toggleLanguage}>
                 <Globe size={15} />
@@ -187,7 +194,7 @@ export default function BottomNav() {
                 }}
               >
                 <Download size={16} />
-                Install JJ Trip App
+                {bn.installApp}
               </button>
             )}
             <div style={{ display: 'flex', justifyContent: 'center', gap: 16, marginTop: 14, fontSize: '0.8rem', color: 'var(--text-muted)' }}>
@@ -196,14 +203,14 @@ export default function BottomNav() {
                 onClick={() => goTo('/privacy')}
                 style={{ background: 'none', border: 'none', color: 'var(--text-muted)', textDecoration: 'underline', cursor: 'pointer' }}
               >
-                Privacy Policy
+                {bn.privacyPolicy}
               </button>
               <button
                 type="button"
                 onClick={() => goTo('/delete-account')}
                 style={{ background: 'none', border: 'none', color: 'var(--danger)', textDecoration: 'underline', cursor: 'pointer' }}
               >
-                Delete Account
+                {bn.deleteAccount}
               </button>
             </div>
           </div>

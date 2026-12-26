@@ -18,6 +18,7 @@ import TripPlannerPage from './pages/TripPlannerPage';
 import SavedTripsPage from './pages/SavedTripsPage';
 import PrivacyPage from './pages/PrivacyPage';
 import DeleteAccountPage from './pages/DeleteAccountPage';
+import SettingsPage from './pages/SettingsPage';
 import AdminLoginPage from './pages/AdminLoginPage';
 import AdminDashboardPage from './pages/AdminDashboardPage';
 import BikeRentalsPage from './pages/BikeRentalsPage';
@@ -91,6 +92,7 @@ function AppContent() {
           <Route path="/bike-rentals" element={<BikeRentalsPage />} />
           <Route path="/leh-ladakh" element={<LehLadakhPage />} />
           <Route path="/saved" element={<SavedTripsPage />} />
+          <Route path="/settings" element={<SettingsPage />} />
           <Route path="/privacy" element={<PrivacyPage />} />
           <Route path="/delete-account" element={<DeleteAccountPage />} />
           <Route path="/admin/login" element={<AdminLoginPage />} />

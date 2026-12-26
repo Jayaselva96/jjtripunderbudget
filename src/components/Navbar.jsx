@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { NavLink, Link } from 'react-router-dom';
-import { Globe, Sun, Moon, User, LogOut, WifiOff, Download } from 'lucide-react';
+import { Globe, Sun, Moon, User, LogOut, WifiOff, Download, Settings } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import AuthModal from './AuthModal';
 
@@ -24,7 +24,7 @@ export default function Navbar() {
 
   const logoSrc = appConfig?.logoUrl || './icon-192.png';
   const brandTitle = appConfig?.appName || t.brand;
-  const brandTagline = appConfig?.tagline || 'Explore More • Spend Less';
+  const brandTagline = appConfig?.tagline || t.tagline;
 
   const totalSaved = savedIds.length + savedPlans.length;
   const links = [
@@ -85,9 +85,9 @@ export default function Navbar() {
 
         <div className="nav-actions">
           {!isOnline && (
-            <span className="offline-pill" title="Working offline with cached data">
+            <span className="offline-pill" title={t.nav.offline}>
               <WifiOff size={13} />
-              <span className="hide-xs">Offline</span>
+              <span className="hide-xs">{t.nav.offline}</span>
             </span>
           )}
 
@@ -96,19 +96,28 @@ export default function Navbar() {
               type="button"
               className="icon-pill-btn hide-xs"
               onClick={promptInstallApp}
-              title="Install App"
+              title={t.nav.install}
             >
               <Download size={14} />
-              <span>Install</span>
+              <span>{t.nav.install}</span>
             </button>
           )}
+
+          <Link
+            to="/settings"
+            className="icon-pill-btn icon-only"
+            aria-label={t.nav.settings}
+            title={t.nav.settings}
+          >
+            <Settings size={16} />
+          </Link>
 
           <button
             type="button"
             className="icon-pill-btn icon-only"
             onClick={toggleTheme}
             aria-label="Toggle dark mode"
-            title={theme === 'light' ? 'Dark Mode' : 'Light Mode'}
+            title={theme === 'light' ? t.bottomNav.darkMode : t.bottomNav.lightMode}
           >
             {theme === 'light' ? <Moon size={16} /> : <Sun size={16} />}
           </button>
@@ -128,7 +137,7 @@ export default function Navbar() {
               type="button"
               className="lang-toggle hide-xs"
               onClick={logoutUser}
-              title={`Signed in as ${user.name} (Click to sign out)`}
+              title={`${t.settings.signedInAs} ${user.name}`}
             >
               <LogOut size={14} />
               <span>{user.name.split(' ')[0]}</span>
@@ -138,10 +147,10 @@ export default function Navbar() {
               type="button"
               className="lang-toggle hide-xs"
               onClick={() => setAuthOpen(true)}
-              aria-label="Sign in"
+              aria-label={t.nav.signIn}
             >
               <User size={14} />
-              <span>Sign In</span>
+              <span>{t.nav.signIn}</span>
             </button>
           )}
         </div>

@@ -44,10 +44,7 @@ export default function ExploreIndiaPage() {
       <section className="page-header">
         <div className="container">
           <h1>{t.nav.explore}</h1>
-          <p>
-            Browse destinations across all 28 Indian states and 8 union territories by category,
-            state, or budget.
-          </p>
+          <p>{t.explorePage.subtitle}</p>
         </div>
       </section>
 
@@ -70,7 +67,7 @@ export default function ExploreIndiaPage() {
                 type="text"
                 className="form-control"
                 style={{ width: '100%', paddingLeft: 36 }}
-                placeholder="Search destination or state..."
+                placeholder={t.explorePage.searchPlaceholder}
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
               />
@@ -82,7 +79,7 @@ export default function ExploreIndiaPage() {
               value={selectedState}
               onChange={(e) => setSelectedState(e.target.value)}
             >
-              <option value="All">All 28 States & 8 UTs</option>
+              <option value="All">{t.explorePage.allStates}</option>
               {statesAndUTs.map((s) => (
                 <option key={s.name} value={s.name}>
                   {s.name} ({s.type})
