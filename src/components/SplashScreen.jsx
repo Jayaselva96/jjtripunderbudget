@@ -21,7 +21,7 @@ export default function SplashScreen() {
     <div className={`app-splash ${hidden ? 'hidden' : ''}`} aria-hidden="true">
       <img src="./icon-192.png" alt="" className="app-splash-icon" />
       <div style={{ textAlign: 'center' }}>
-        <div className="app-splash-title">JYSTUB</div>
+        <div className="app-splash-title">TRUNDET</div>
         <div className="app-splash-sub">Explore More • Spend Less</div>
       </div>
       <div className="app-splash-bar">

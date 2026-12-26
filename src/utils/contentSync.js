@@ -1,11 +1,11 @@
 import { destinations as bundledDestinations } from '../data/destinations';
 import { travelOptions as bundledRoutes } from '../data/travelOptions';
 
-const CACHE_KEY = 'jystub_content_cache_v1';
+const CACHE_KEY = 'trundet_content_cache_v1';
 export const CURRENT_APP_VERSION = '1.1.0';
 
 export const DEFAULT_APP_CONFIG = {
-  appName: 'JYSTUB',
+  appName: 'TRUNDET',
   tagline: 'Explore More • Spend Less',
   logoUrl: '',
   websiteLogoUrl: '',
@@ -14,7 +14,7 @@ export const DEFAULT_APP_CONFIG = {
   contentVersion: 1,
   latestVersion: CURRENT_APP_VERSION,
   minSupportedVersion: '1.0.0',
-  updateMessage: 'A newer version of JYSTUB is available with improvements and fixes.',
+  updateMessage: 'A newer version of TRUNDET is available with improvements and fixes.',
   updateMandatory: false,
   playStoreUrl: 'https://play.google.com/store/apps/details?id=com.jjtripunderbudget.app',
 };

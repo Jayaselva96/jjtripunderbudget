@@ -172,7 +172,7 @@ export function AppProvider({ children }) {
     };
     const onAppInstalled = () => {
       setInstallPrompt(null);
-      showToast('JYSTUB app installed!', 'success');
+      showToast('TRUNDET app installed!', 'success');
     };
     window.addEventListener('beforeinstallprompt', onBeforeInstall);
     window.addEventListener('appinstalled', onAppInstalled);

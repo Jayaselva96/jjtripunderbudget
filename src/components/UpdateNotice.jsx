@@ -59,7 +59,7 @@ export default function UpdateNotice() {
           )}
         </div>
         <p style={{ fontSize: '0.86rem', color: 'var(--text-muted)', margin: 0 }}>
-          {appVersionInfo?.updateMessage || 'A newer version of JYSTUB is available with improvements and fixes.'}
+          {appVersionInfo?.updateMessage || 'A newer version of TRUNDET is available with improvements and fixes.'}
         </p>
         <a
           href={targetUrl}

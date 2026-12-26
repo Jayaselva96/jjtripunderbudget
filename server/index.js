@@ -70,7 +70,7 @@ app.get('/api/health', (req, res) => {
   };
   res.json({
     status: 'ok',
-    service: 'JYSTUB API',
+    service: 'TRUNDET API',
     database: states[dbState] || 'unknown',
   });
 });
@@ -86,7 +86,7 @@ async function startServer() {
     console.log('Connected to MongoDB');
 
     app.listen(PORT, () => {
-      console.log(`JYSTUB Server running on http://localhost:${PORT}`);
+      console.log(`TRUNDET Server running on http://localhost:${PORT}`);
     });
   } catch (err) {
     console.error('Failed to connect to MongoDB:', err.message);

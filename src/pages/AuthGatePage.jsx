@@ -127,10 +127,10 @@ export default function AuthGatePage() {
         <div className="auth-gate-brand">
           <img
             src="./icon-192.png"
-            alt="JYSTUB"
+            alt="TRUNDET"
             className="auth-gate-logo"
           />
-          <h1 className="auth-gate-title">JYSTUB</h1>
+          <h1 className="auth-gate-title">TRUNDET</h1>
           <p className="auth-gate-tagline">
             {isTa ? 'அதிகம் சுற்றுங்கள் • குறைவாகச் செலவிடுங்கள்' : 'Explore More • Spend Less'}
           </p>

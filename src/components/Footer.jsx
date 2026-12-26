@@ -12,7 +12,7 @@ export default function Footer() {
         <div className="footer-grid">
           <div>
             <div className="brand" style={{ color: '#FFFFFF', marginBottom: 12 }}>
-              <img src="./icon-192.png" alt="JYSTUB" style={{ width: 38, height: 38, borderRadius: 10 }} />
+              <img src="./icon-192.png" alt="TRUNDET" style={{ width: 38, height: 38, borderRadius: 10 }} />
               <span>{t.brand}</span>
             </div>
             <p style={{ maxWidth: 320, fontSize: '0.92rem', opacity: 0.8 }}>

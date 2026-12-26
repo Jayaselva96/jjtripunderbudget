@@ -88,7 +88,7 @@ export default function AdminDashboardPage() {
   const [routeForm, setRouteForm] = useState(EMPTY_ROUTE);
 
   const [brandForm, setBrandForm] = useState({
-    appName: appConfig?.appName || 'JYSTUB',
+    appName: appConfig?.appName || 'TRUNDET',
     tagline: appConfig?.tagline || 'Explore More • Spend Less',
     logoUrl: appConfig?.logoUrl || '',
     websiteLogoUrl: appConfig?.websiteLogoUrl || '',
@@ -315,7 +315,7 @@ export default function AdminDashboardPage() {
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
               <ShieldCheck size={24} color="var(--orange)" />
-              <h1 style={{ margin: 0 }}>JYSTUB Admin CMS</h1>
+              <h1 style={{ margin: 0 }}>TRUNDET Admin CMS</h1>
             </div>
             <p>Manage destinations, routes, banners, dynamic logos &amp; app versions from one dashboard.</p>
           </div>
