@@ -2,12 +2,14 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { Heart, MapPin, ArrowRight } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import { getLocalizedDestination } from '../data/destinationsTa';
 
 const FALLBACK_IMAGE =
   "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='800' height='500' viewBox='0 0 800 500'><rect width='800' height='500' fill='%23f1f5f9'/><text x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' fill='%2364748b' font-family='sans-serif' font-size='24'>Image Unavailable</text></svg>";
 
 export default function DestinationCard({ destination }) {
-  const { savedIds, handleToggleSave, t } = useApp();
+  const { savedIds, handleToggleSave, t, language } = useApp();
+  const loc = getLocalizedDestination(destination, language);
   const isSaved = savedIds.includes(destination.id);
 
   return (
@@ -16,7 +18,7 @@ export default function DestinationCard({ destination }) {
         <Link to={`/destination/${destination.id}`}>
           <img
             src={destination.image}
-            alt={`${destination.name}, ${destination.state}`}
+            alt={`${loc.name}, ${loc.state}`}
             className="card-img"
             loading="lazy"
             onError={(e) => {
@@ -40,7 +42,7 @@ export default function DestinationCard({ destination }) {
         <div className="card-meta">
           <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
             <MapPin size={14} />
-            {destination.state}
+            {loc.state}
           </span>
           <span className="badge badge-sage">
             {t.categories[destination.category] || destination.category}
@@ -48,10 +50,10 @@ export default function DestinationCard({ destination }) {
         </div>
 
         <Link to={`/destination/${destination.id}`}>
-          <h3 className="card-title">{destination.name}</h3>
+          <h3 className="card-title">{loc.name}</h3>
         </Link>
 
-        <p className="card-desc">{destination.shortDesc}</p>
+        <p className="card-desc">{loc.shortDesc}</p>
 
         <div className="card-footer">
           <div>
