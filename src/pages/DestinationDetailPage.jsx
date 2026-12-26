@@ -13,14 +13,16 @@ import {
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { destinations } from '../data/destinations';
+import { getLocalizedDestination } from '../data/destinationsTa';
 
 export default function DestinationDetailPage() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { t, savedIds, handleToggleSave } = useApp();
+  const { t, language, savedIds, handleToggleSave } = useApp();
   const dd = t.destinationDetail;
 
   const destination = destinations.find((d) => d.id === id);
+  const loc = getLocalizedDestination(destination, language);
 
   if (!destination) {
     return (
@@ -46,7 +48,7 @@ export default function DestinationDetailPage() {
       <section className="hero" style={{ minHeight: 420 }}>
         <img
           src={destination.image}
-          alt={destination.name}
+          alt={loc.name}
           className="hero-bg"
           onError={(e) => {
             e.currentTarget.onerror = null;
@@ -74,14 +76,14 @@ export default function DestinationDetailPage() {
               {t.categories[destination.category] || destination.category}
             </span>
             <span className="badge" style={{ background: 'rgba(255,255,255,0.16)', color: '#fff' }}>
-              <MapPin size={13} /> {t.regions?.[destination.state] || destination.state}
+              <MapPin size={13} /> {loc.state}
             </span>
           </div>
           <h1 className="hero-title" style={{ marginBottom: 12 }}>
-            {destination.name}
+            {loc.name}
           </h1>
           <p className="hero-subtitle" style={{ marginBottom: 24 }}>
-            {destination.shortDesc}
+            {loc.shortDesc}
           </p>
 
           <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
