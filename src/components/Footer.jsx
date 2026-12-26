@@ -1,10 +1,10 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Compass } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 
 export default function Footer() {
   const { t } = useApp();
+  const f = t.footer;
 
   return (
     <footer className="footer">
@@ -12,7 +12,7 @@ export default function Footer() {
         <div className="footer-grid">
           <div>
             <div className="brand" style={{ color: '#FFFFFF', marginBottom: 12 }}>
-              <img src="./icon-192.png" alt="JJ Trip Under Budget" style={{ width: 38, height: 38, borderRadius: 10 }} />
+              <img src="./icon-192.png" alt="JYSTUB" style={{ width: 38, height: 38, borderRadius: 10 }} />
               <span>{t.brand}</span>
             </div>
             <p style={{ maxWidth: 320, fontSize: '0.92rem', opacity: 0.8 }}>
@@ -24,7 +24,7 @@ export default function Footer() {
           </div>
 
           <div>
-            <h4>Discover</h4>
+            <h4>{f.discover}</h4>
             <ul className="footer-links">
               <li><Link to="/explore">{t.nav.explore}</Link></li>
               <li><Link to="/places">{t.nav.places}</Link></li>
@@ -33,27 +33,28 @@ export default function Footer() {
           </div>
 
           <div>
-            <h4>Plan</h4>
+            <h4>{f.plan}</h4>
             <ul className="footer-links">
               <li><Link to="/compare">{t.nav.compare}</Link></li>
-              <li><Link to="/planner">Budget Trip Calculator</Link></li>
-              <li><Link to="/bike-rentals">Bike & Scooter Rentals</Link></li>
-              <li><Link to="/leh-ladakh">Leh-Ladakh Trip Planner</Link></li>
+              <li><Link to="/planner">{f.budgetCalculator}</Link></li>
+              <li><Link to="/bike-rentals">{f.bikeRentals}</Link></li>
+              <li><Link to="/leh-ladakh">{f.lehLadakh}</Link></li>
               <li>
                 <a
                   href="https://www.google.com/maps/search/?api=1&query=India"
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  Maps & Shortcut Routes
+                  {f.mapsRoutes}
                 </a>
               </li>
               <li><Link to="/saved">{t.nav.saved}</Link></li>
+              <li><Link to="/settings">{t.nav.settings}</Link></li>
             </ul>
           </div>
 
           <div>
-            <h4>Regions</h4>
+            <h4>{f.regions}</h4>
             <ul className="footer-links">
               <li><Link to="/explore?state=Tamil%20Nadu">Tamil Nadu</Link></li>
               <li><Link to="/explore?state=Kerala">Kerala</Link></li>
@@ -64,11 +65,11 @@ export default function Footer() {
         </div>
 
         <div className="footer-bottom">
-          <span>© {new Date().getFullYear()} TripUnderBudget. All rights reserved.</span>
+          <span>© {new Date().getFullYear()} {t.brand}. {f.rights}</span>
           <span style={{ display: 'flex', gap: 14, flexWrap: 'wrap' }}>
-            <Link to="/privacy" style={{ textDecoration: 'underline' }}>Privacy Policy</Link>
-            <Link to="/delete-account" style={{ textDecoration: 'underline' }}>Delete Account</Link>
-            <span>Made for Indian Budget Travellers</span>
+            <Link to="/privacy" style={{ textDecoration: 'underline' }}>{f.privacy}</Link>
+            <Link to="/delete-account" style={{ textDecoration: 'underline' }}>{f.deleteAccount}</Link>
+            <span>{f.madeFor}</span>
           </span>
         </div>
       </div>

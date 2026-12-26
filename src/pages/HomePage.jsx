@@ -117,10 +117,10 @@ export default function HomePage() {
                   value={budget}
                   onChange={(e) => setBudget(e.target.value)}
                 >
-                  <option value="2000">Under ₹2,000</option>
-                  <option value="5000">Under ₹5,000</option>
-                  <option value="10000">Under ₹10,000</option>
-                  <option value="20000">Under ₹20,000</option>
+                  <option value="2000">{t.search.under2k}</option>
+                  <option value="5000">{t.search.under5k}</option>
+                  <option value="10000">{t.search.under10k}</option>
+                  <option value="20000">{t.search.under20k}</option>
                 </select>
               </div>
 
@@ -153,29 +153,29 @@ export default function HomePage() {
           <Link to="/planner" className="quick-tile">
             <span className="quick-tile-icon"><Calculator size={20} /></span>
             <div>
-              <div className="quick-tile-title">Trip Planner</div>
-              <div className="quick-tile-sub">Cost calculator</div>
+              <div className="quick-tile-title">{t.quickRail.planner}</div>
+              <div className="quick-tile-sub">{t.quickRail.plannerSub}</div>
             </div>
           </Link>
           <Link to="/compare" className="quick-tile">
             <span className="quick-tile-icon"><Train size={20} /></span>
             <div>
-              <div className="quick-tile-title">Compare Travel</div>
-              <div className="quick-tile-sub">Bus, train & flight</div>
+              <div className="quick-tile-title">{t.quickRail.compare}</div>
+              <div className="quick-tile-sub">{t.quickRail.compareSub}</div>
             </div>
           </Link>
           <Link to="/bike-rentals" className="quick-tile">
             <span className="quick-tile-icon"><Bike size={20} /></span>
             <div>
-              <div className="quick-tile-title">Bike Rentals</div>
-              <div className="quick-tile-sub">Scooters & RE rates</div>
+              <div className="quick-tile-title">{t.quickRail.bike}</div>
+              <div className="quick-tile-sub">{t.quickRail.bikeSub}</div>
             </div>
           </Link>
           <Link to="/leh-ladakh" className="quick-tile">
             <span className="quick-tile-icon"><Mountain size={20} /></span>
             <div>
-              <div className="quick-tile-title">Leh-Ladakh</div>
-              <div className="quick-tile-sub">High-altitude guide</div>
+              <div className="quick-tile-title">{t.quickRail.ladakh}</div>
+              <div className="quick-tile-sub">{t.quickRail.ladakhSub}</div>
             </div>
           </Link>
         </div>
@@ -341,23 +341,23 @@ export default function HomePage() {
           <div className="grid-cards">
             <div className="card" style={{ padding: 26 }}>
               <Compass size={26} color="var(--orange)" />
-              <h3 style={{ margin: '12px 0 8px' }}>All 28 States & 8 UTs</h3>
+              <h3 style={{ margin: '12px 0 8px' }}>{t.sections.why1Title}</h3>
               <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>
-                Discover iconic landmarks and quiet hidden gems across every corner of India.
+                {t.sections.why1Desc}
               </p>
             </div>
             <div className="card" style={{ padding: 26 }}>
               <Wallet size={26} color="var(--orange)" />
-              <h3 style={{ margin: '12px 0 8px' }}>Transparent Budget Estimates</h3>
+              <h3 style={{ margin: '12px 0 8px' }}>{t.sections.why2Title}</h3>
               <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>
-                Plan realistically with sample daily stay, food, and transport breakdowns.
+                {t.sections.why2Desc}
               </p>
             </div>
             <div className="card" style={{ padding: 26 }}>
               <ShieldCheck size={26} color="var(--orange)" />
-              <h3 style={{ margin: '12px 0 8px' }}>Offline-First & Bilingual</h3>
+              <h3 style={{ margin: '12px 0 8px' }}>{t.sections.why3Title}</h3>
               <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>
-                Switch seamlessly between English and தமிழ், with plans saved offline on your device.
+                {t.sections.why3Desc}
               </p>
             </div>
           </div>
