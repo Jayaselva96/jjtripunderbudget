@@ -8,7 +8,7 @@ async function request(path, options = {}) {
   const token = localStorage.getItem('tub_token');
   const authHeader = token ? { Authorization: `Bearer ${token}` } : {};
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 7000);
+  const timeout = setTimeout(() => controller.abort(), 8000);
   try {
     const res = await fetch(`${API_BASE}${path}`, {
       headers: { 'Content-Type': 'application/json', ...authHeader, ...options.headers },
@@ -34,6 +34,11 @@ export const api = {
       method: 'POST',
       body: JSON.stringify(trip),
     }),
+  updateSavedTrip: (id, patch) =>
+    request(`/saved-trips/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(patch),
+    }),
   deleteSavedTrip: (id) =>
     request(`/saved-trips/${id}`, {
       method: 'DELETE',
@@ -52,6 +57,10 @@ export const api = {
     request('/auth/forgot-password', {
       method: 'POST',
       body: JSON.stringify({ email, newPassword }),
+    }),
+  deleteAccount: () =>
+    request('/auth/account', {
+      method: 'DELETE',
     }),
   aiChat: (messages, language = 'en') =>
     request('/ai/chat', {

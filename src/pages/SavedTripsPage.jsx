@@ -1,13 +1,14 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Trash2, Heart, Calculator, Share2 } from 'lucide-react';
+import { Trash2, Heart, Calculator, Share2, Pencil, X, Cloud, Smartphone } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { destinations } from '../data/destinations';
 import { shareContent } from '../utils/native';
 import DestinationCard from '../components/DestinationCard';
 
 export default function SavedTripsPage() {
-  const { t, savedIds, savedPlans, handleRemovePlan, showToast } = useApp();
+  const { t, savedIds, savedPlans, handleUpdatePlan, handleRemovePlan, showToast, isCloudSynced, syncError } = useApp();
+  const [editing, setEditing] = useState(null);
 
   const savedDestinations = destinations.filter((d) => savedIds.includes(d.id));
 
@@ -19,12 +20,55 @@ export default function SavedTripsPage() {
     if (result === 'copied') showToast('Trip summary copied to clipboard!', 'success');
   };
 
+  const openEdit = (plan) => {
+    setEditing({
+      id: plan.id || plan._id,
+      destination: plan.destination,
+      days: plan.days,
+      travellers: plan.travellers,
+      transport: plan.transport,
+      accommodation: plan.accommodation,
+      food: plan.food,
+      localTransport: plan.localTransport,
+      sightseeing: plan.sightseeing,
+      notes: plan.notes || '',
+    });
+  };
+
+  const saveEdit = async (e) => {
+    e.preventDefault();
+    if (!editing) return;
+    await handleUpdatePlan(editing.id, {
+      destination: editing.destination.trim() || 'My Trip',
+      days: Math.max(1, Number(editing.days) || 1),
+      travellers: Math.max(1, Number(editing.travellers) || 1),
+      transport: Math.max(0, Number(editing.transport) || 0),
+      accommodation: Math.max(0, Number(editing.accommodation) || 0),
+      food: Math.max(0, Number(editing.food) || 0),
+      localTransport: Math.max(0, Number(editing.localTransport) || 0),
+      sightseeing: Math.max(0, Number(editing.sightseeing) || 0),
+      notes: editing.notes,
+    });
+    setEditing(null);
+  };
+
   return (
     <div>
       <section className="page-header">
         <div className="container">
           <h1>{t.savedPage.title}</h1>
           <p>{t.savedPage.subtitle}</p>
+          <div style={{ marginTop: 12, display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: '0.8rem', padding: '5px 12px', borderRadius: 999, background: 'rgba(255,255,255,0.14)', color: '#fff' }}>
+            {isCloudSynced ? <Cloud size={14} /> : <Smartphone size={14} />}
+            <span>
+              {isCloudSynced
+                ? 'Synced with cloud account'
+                : 'Stored on this device only (offline mode — no backend URL configured)'}
+            </span>
+          </div>
+          {syncError && (
+            <p style={{ marginTop: 8, fontSize: '0.82rem', color: '#FDE68A' }}>{syncError}</p>
+          )}
         </div>
       </section>
 
@@ -76,6 +120,15 @@ export default function SavedTripsPage() {
                       <button
                         type="button"
                         className="btn btn-outline btn-sm"
+                        onClick={() => openEdit(plan)}
+                        aria-label="Edit trip plan"
+                        title="Edit"
+                      >
+                        <Pencil size={15} />
+                      </button>
+                      <button
+                        type="button"
+                        className="btn btn-outline btn-sm"
                         onClick={() => handleSharePlan(plan)}
                         aria-label="Share trip plan"
                         title="Share"
@@ -109,6 +162,11 @@ export default function SavedTripsPage() {
                     <span>Food: ₹{Number(plan.food || 0).toLocaleString('en-IN')}</span>
                     <span>Local: ₹{Number(plan.localTransport || 0).toLocaleString('en-IN')}</span>
                   </div>
+                  {plan.notes && (
+                    <p style={{ marginTop: 10, fontSize: '0.82rem', color: 'var(--text-muted)', fontStyle: 'italic' }}>
+                      Notes: {plan.notes}
+                    </p>
+                  )}
                 </div>
               ))}
             </div>
@@ -122,8 +180,121 @@ export default function SavedTripsPage() {
               </Link>
             </div>
           )}
+
+          <div style={{ marginTop: 32, textAlign: 'center', fontSize: '0.84rem', color: 'var(--text-muted)' }}>
+            Need to remove your account and saved trips?{' '}
+            <Link to="/delete-account" style={{ color: 'var(--danger)', fontWeight: 600 }}>
+              Delete Account &amp; Data
+            </Link>
+          </div>
         </div>
       </section>
+
+      {editing && (
+        <div className="sheet-backdrop" onClick={() => setEditing(null)}>
+          <div className="sheet-panel" onClick={(e) => e.stopPropagation()} style={{ maxHeight: '88vh' }}>
+            <div className="sheet-handle" />
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
+              <h3 style={{ fontSize: '1.2rem' }}>Edit Trip Plan</h3>
+              <button type="button" className="icon-pill-btn icon-only" onClick={() => setEditing(null)} aria-label="Close">
+                <X size={16} />
+              </button>
+            </div>
+            <form onSubmit={saveEdit} style={{ display: 'grid', gap: 12 }}>
+              <div className="form-group">
+                <label className="form-label">Destination</label>
+                <input
+                  type="text"
+                  className="form-control"
+                  value={editing.destination}
+                  onChange={(e) => setEditing((prev) => ({ ...prev, destination: e.target.value }))}
+                  required
+                />
+              </div>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+                <div className="form-group">
+                  <label className="form-label">Days</label>
+                  <input
+                    type="number"
+                    min="1"
+                    className="form-control"
+                    value={editing.days}
+                    onChange={(e) => setEditing((prev) => ({ ...prev, days: e.target.value }))}
+                  />
+                </div>
+                <div className="form-group">
+                  <label className="form-label">Travellers</label>
+                  <input
+                    type="number"
+                    min="1"
+                    className="form-control"
+                    value={editing.travellers}
+                    onChange={(e) => setEditing((prev) => ({ ...prev, travellers: e.target.value }))}
+                  />
+                </div>
+                <div className="form-group">
+                  <label className="form-label">Transport (₹)</label>
+                  <input
+                    type="number"
+                    min="0"
+                    className="form-control"
+                    value={editing.transport}
+                    onChange={(e) => setEditing((prev) => ({ ...prev, transport: e.target.value }))}
+                  />
+                </div>
+                <div className="form-group">
+                  <label className="form-label">Stay (₹)</label>
+                  <input
+                    type="number"
+                    min="0"
+                    className="form-control"
+                    value={editing.accommodation}
+                    onChange={(e) => setEditing((prev) => ({ ...prev, accommodation: e.target.value }))}
+                  />
+                </div>
+                <div className="form-group">
+                  <label className="form-label">Food (₹)</label>
+                  <input
+                    type="number"
+                    min="0"
+                    className="form-control"
+                    value={editing.food}
+                    onChange={(e) => setEditing((prev) => ({ ...prev, food: e.target.value }))}
+                  />
+                </div>
+                <div className="form-group">
+                  <label className="form-label">Local (₹)</label>
+                  <input
+                    type="number"
+                    min="0"
+                    className="form-control"
+                    value={editing.localTransport}
+                    onChange={(e) => setEditing((prev) => ({ ...prev, localTransport: e.target.value }))}
+                  />
+                </div>
+              </div>
+              <div className="form-group">
+                <label className="form-label">Notes</label>
+                <input
+                  type="text"
+                  className="form-control"
+                  value={editing.notes}
+                  onChange={(e) => setEditing((prev) => ({ ...prev, notes: e.target.value }))}
+                  placeholder="Optional reminder or hotel name"
+                />
+              </div>
+              <div style={{ display: 'flex', gap: 10, marginTop: 4 }}>
+                <button type="button" className="btn btn-outline" style={{ flex: 1 }} onClick={() => setEditing(null)}>
+                  Cancel
+                </button>
+                <button type="submit" className="btn btn-primary" style={{ flex: 1 }}>
+                  Save Changes
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

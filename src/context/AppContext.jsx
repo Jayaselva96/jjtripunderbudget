@@ -7,10 +7,14 @@ import {
   toggleSavedDestination,
   getSavedPlans,
   saveTripPlan,
+  updateTripPlan,
   removeTripPlan,
   normalizePlan,
   getLocalUsers,
   saveLocalUsers,
+  hashPassword,
+  verifyLocalPassword,
+  deleteLocalAccountData,
 } from '../utils/storage';
 import { api, hasConfiguredBackend } from '../utils/api';
 import { configureNativeShell, triggerHaptic } from '../utils/native';
@@ -20,11 +24,6 @@ const AppContext = createContext();
 export function AppProvider({ children }) {
   const [lang, setLang] = useState(getLanguage);
   const [theme, setTheme] = useState(() => localStorage.getItem('tub_theme') || 'light');
-  const [savedIds, setSavedIds] = useState(getSavedDestinations);
-  const [savedPlans, setSavedPlans] = useState(getSavedPlans);
-  const [isOnline, setIsOnline] = useState(() => (typeof navigator !== 'undefined' ? navigator.onLine : true));
-  const [toasts, setToasts] = useState([]);
-  const [installPrompt, setInstallPrompt] = useState(null);
   const [user, setUser] = useState(() => {
     try {
       const raw = localStorage.getItem('tub_user');
@@ -33,6 +32,12 @@ export function AppProvider({ children }) {
       return null;
     }
   });
+  const [savedIds, setSavedIds] = useState(() => getSavedDestinations(user?.email));
+  const [savedPlans, setSavedPlans] = useState(() => getSavedPlans(user?.email));
+  const [isOnline, setIsOnline] = useState(() => (typeof navigator !== 'undefined' ? navigator.onLine : true));
+  const [syncError, setSyncError] = useState('');
+  const [toasts, setToasts] = useState([]);
+  const [installPrompt, setInstallPrompt] = useState(null);
 
   const showToast = useCallback((message, icon = 'info') => {
     const id = Date.now() + Math.random();
@@ -51,6 +56,13 @@ export function AppProvider({ children }) {
       metaTheme.setAttribute('content', theme === 'dark' ? '#0B1220' : '#0D223D');
     }
   }, [theme]);
+
+  // Reload per-user local data whenever active user changes
+  useEffect(() => {
+    setSavedIds(getSavedDestinations(user?.email));
+    setSavedPlans(getSavedPlans(user?.email));
+    setSyncError('');
+  }, [user?.email]);
 
   useEffect(() => {
     const handleOnline = () => {
@@ -97,15 +109,19 @@ export function AppProvider({ children }) {
     return false;
   };
 
+  // Fetch cloud saved trips when backend API is configured and user has a cloud session
   useEffect(() => {
-    if (!hasConfiguredBackend || !user) return;
+    if (!hasConfiguredBackend || !user || user.local) return;
     api
       .getSavedTrips()
       .then((trips) => {
-        if (Array.isArray(trips)) setSavedPlans(trips.map(normalizePlan));
+        if (Array.isArray(trips)) {
+          setSavedPlans(trips.map(normalizePlan));
+          setSyncError('');
+        }
       })
       .catch(() => {
-        // Keep localStorage plans offline
+        setSyncError('Offline or server unreachable — showing cached local trips.');
       });
   }, [user]);
 
@@ -124,11 +140,15 @@ export function AppProvider({ children }) {
       }
     }
 
-    // Offline-first local account sign-in
     const users = getLocalUsers();
     const match = users.find((u) => u.email === normalizedEmail);
-    if (!match || match.password !== password) {
+    if (!match || !(await verifyLocalPassword(match.password, password))) {
       throw new Error('Account not found on this device or password does not match.');
+    }
+    // Upgrade legacy plaintext entry to SHA-256 hash silently
+    if (!String(match.password).startsWith('sha256:')) {
+      const upgraded = await hashPassword(password);
+      saveLocalUsers(users.map((u) => (u.email === normalizedEmail ? { ...u, password: upgraded } : u)));
     }
     const safeUser = { name: match.name, email: match.email, role: 'user', local: true };
     localStorage.setItem('tub_token', `local_${Date.now()}`);
@@ -157,7 +177,8 @@ export function AppProvider({ children }) {
     if (users.some((u) => u.email === normalizedEmail)) {
       throw new Error('An account with this email already exists on this device.');
     }
-    const newRecord = { name: name.trim(), email: normalizedEmail, password };
+    const passwordHash = await hashPassword(password);
+    const newRecord = { name: name.trim(), email: normalizedEmail, password: passwordHash };
     saveLocalUsers([...users, newRecord]);
     const safeUser = { name: newRecord.name, email: newRecord.email, role: 'user', local: true };
     localStorage.setItem('tub_token', `local_${Date.now()}`);
@@ -181,7 +202,7 @@ export function AppProvider({ children }) {
     if (idx === -1) {
       throw new Error('No local account found with that email.');
     }
-    users[idx] = { ...users[idx], password: newPassword };
+    users[idx] = { ...users[idx], password: await hashPassword(newPassword) };
     saveLocalUsers(users);
     return { message: 'Password updated on this device. You can now sign in.' };
   };
@@ -191,6 +212,18 @@ export function AppProvider({ children }) {
     localStorage.removeItem('tub_user');
     setUser(null);
     showToast('Signed out', 'info');
+  };
+
+  const deleteAccount = async () => {
+    if (!user) return;
+    if (hasConfiguredBackend && !user.local) {
+      await api.deleteAccount();
+    }
+    deleteLocalAccountData(user.email);
+    setSavedIds([]);
+    setSavedPlans([]);
+    setUser(null);
+    showToast('Account and saved data deleted', 'info');
   };
 
   const toggleTheme = () => {
@@ -209,7 +242,7 @@ export function AppProvider({ children }) {
   const handleToggleSave = (id) => {
     triggerHaptic('medium');
     const existed = savedIds.includes(id);
-    const updated = toggleSavedDestination(id);
+    const updated = toggleSavedDestination(id, user?.email);
     setSavedIds(updated);
     showToast(existed ? 'Removed from saved places' : 'Saved for offline viewing', 'success');
   };
@@ -231,15 +264,40 @@ export function AppProvider({ children }) {
           itinerary: normalized.itinerary || [],
         });
         setSavedPlans((prev) => [normalizePlan({ ...normalized, ...created }), ...prev]);
-        showToast('Trip plan synced & saved!', 'success');
+        showToast('Trip plan synced to cloud!', 'success');
         return;
       } catch {
-        // Fall through to local save
+        setSyncError('Saved locally — cloud sync unavailable right now.');
       }
     }
-    const updated = saveTripPlan(normalized);
+    const updated = saveTripPlan(normalized, user?.email);
     setSavedPlans(updated);
-    showToast('Trip plan saved offline!', 'success');
+    showToast('Trip plan saved on this device!', 'success');
+  };
+
+  const handleUpdatePlan = async (id, patch) => {
+    triggerHaptic('medium');
+    const updatedLocal = updateTripPlan(id, patch, user?.email);
+    const nextPlan = updatedLocal.find((p) => String(p.id || p._id) === String(id));
+    if (hasConfiguredBackend && user && !user.local && nextPlan) {
+      try {
+        await api.updateSavedTrip(id, {
+          title: nextPlan.destination,
+          destination: nextPlan.destination,
+          budget: nextPlan.totalCost,
+          days: nextPlan.days,
+          travelers: nextPlan.travellers,
+          notes: nextPlan.notes || '',
+        });
+        setSavedPlans(updatedLocal);
+        showToast('Trip plan updated & synced!', 'success');
+        return;
+      } catch {
+        setSyncError('Updated locally — cloud sync unavailable right now.');
+      }
+    }
+    setSavedPlans(updatedLocal);
+    showToast('Trip plan updated!', 'success');
   };
 
   const handleRemovePlan = async (id) => {
@@ -251,14 +309,15 @@ export function AppProvider({ children }) {
         showToast('Trip plan removed', 'info');
         return;
       } catch {
-        // Fall through to local remove
+        setSyncError('Removed locally — cloud sync unavailable right now.');
       }
     }
-    const updated = removeTripPlan(id);
+    const updated = removeTripPlan(id, user?.email);
     setSavedPlans(updated);
     showToast('Trip plan removed', 'info');
   };
 
+  const isCloudSynced = Boolean(hasConfiguredBackend && user && !user.local);
   const t = translations[lang] || translations.en;
 
   return (
@@ -270,6 +329,8 @@ export function AppProvider({ children }) {
         theme,
         toggleTheme,
         isOnline,
+        isCloudSynced,
+        syncError,
         savedIds,
         handleToggleSave,
         savedPlans,
@@ -278,7 +339,9 @@ export function AppProvider({ children }) {
         registerUser,
         resetLocalPassword,
         logoutUser,
+        deleteAccount,
         handleSavePlan,
+        handleUpdatePlan,
         handleRemovePlan,
         showToast,
         installPrompt,
