@@ -22,8 +22,9 @@ function getOfficialBookingLink(type, from, to) {
 }
 
 export default function CompareTravelPage() {
-  const { t } = useApp();
+  const { t, routes: dynamicRoutes } = useApp();
   const [searchParams] = useSearchParams();
+  const routeSource = Array.isArray(dynamicRoutes) && dynamicRoutes.length > 0 ? dynamicRoutes : travelOptions;
 
   const [from, setFrom] = useState(searchParams.get('from') || '');
   const [to, setTo] = useState(searchParams.get('to') || '');
@@ -33,7 +34,7 @@ export default function CompareTravelPage() {
   const [sortBy, setSortBy] = useState('price');
 
   const results = useMemo(() => {
-    const filtered = travelOptions.filter((item) => {
+    const filtered = routeSource.filter((item) => {
       const matchFrom = !from.trim() || item.from.toLowerCase().includes(from.trim().toLowerCase());
       const matchTo = !to.trim() || item.to.toLowerCase().includes(to.trim().toLowerCase());
       const matchType = transportType === 'All' || item.type === transportType;
@@ -44,7 +45,7 @@ export default function CompareTravelPage() {
       if (sortBy === 'price') return a.estimatedFare - b.estimatedFare;
       return a.durationHours - b.durationHours;
     });
-  }, [from, to, transportType, sortBy]);
+  }, [routeSource, from, to, transportType, sortBy]);
 
   const clearAll = () => {
     setFrom('');
