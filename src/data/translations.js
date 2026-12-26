@@ -1,6 +1,6 @@
 export const translations = {
   en: {
-    brand: 'TripUnderBudget',
+    brand: 'JYSTUB',
     tagline: 'Discover India. Compare Travel. Save More.',
     nav: {
       home: 'Home',
@@ -109,7 +109,7 @@ export const translations = {
     },
   },
   ta: {
-    brand: 'TripUnderBudget',
+    brand: 'JYSTUB',
     tagline: 'இந்தியாவை அறியுங்கள். பயணத்தை ஒப்பிடுங்கள். சேமியுங்கள்.',
     nav: {
       home: 'முகப்பு',
